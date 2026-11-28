@@ -84,6 +84,7 @@ Em Svelte, `lib/components/acerola-<nome>/`. Fora do Svelte, as classes `.ac-*` 
 | Vazio | `AcerolaEmptyState`: mascote (ou ícone redondo) + título `font-black` + uma frase + uma ação |
 | Diálogo | folha `rounded-sheet` com `shadow-float`; ação de confirmar `bg-foreground` |
 | Tela de erro | `AcerolaErrorScreen` / `.ac-error`: texto de um lado, mascote sobre o código do outro. Seção 6.1 |
+| Abertura (site web) | `AcerolaSplash`: ao carregar a página, só o logo no centro, os contornos se desenham (GSAP DrawSVG), as cores entram juntas e a tela some para o conteúdo. Uma vez por carregamento; sem JavaScript ou com movimento reduzido, não aparece |
 | Card clicável 🔒 | `.ac-card--link`: o card inteiro é o link e **mostra a ação parado**, não só no hover: `.ac-card__action` (verbo em `text-primary`) e a seta `.ac-card__go` (`primary-soft`, cheia no hover e no foco); sobe para `shadow-float`. Nunca só uma seta cinza |
 | Ícone em bloco | `.ac-icon-tile`: Lucide 20–24 num `rounded-inner` de 44px, **tom pelo significado** (`--primary` baixar/usar, `--info` docs, `--success`/`--warning`/`--danger` estado); sem significado, neutro. Itens de uma lista se distinguem pelo ícone, não por cores diferentes |
 
