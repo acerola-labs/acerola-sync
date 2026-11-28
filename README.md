@@ -1,7 +1,7 @@
 # Acerola Sync
 
 <p align="center">
-  <img src="docs/github/ptbr/hero.jpg" alt="Acerola Sync" width="85%">
+  <img src="https://cdn.acerola.app/brand/apps/sync/banners/github-2560x1280.png" alt="Acerola Sync: sua lista do AniList, marcada sozinha" width="85%">
 </p>
 
 Sua lista do AniList espelhada num servidor seu e marcada sozinha enquanto você assiste e lê. Uma extensão de navegador reconhece o episódio ou capítulo aberto (Sakura Mangás, MangaDex, Crunchyroll, Netflix e qualquer site que você cadastrar pela URL) e um server em Rust mantém tudo sincronizado com o AniList, anime e mangá.
@@ -83,6 +83,24 @@ Uma tag por app, `<app>/vX.Y.Z`, sempre na `main` (`-rc.N` sai como pré-lançam
 | `server/v1.2.0` | Sobe a versão (commit de bump na `main`, que dispara o deploy). |
 
 O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webhook do GitHub dispara a Procedure `hetzner_acerola-sync` (Pull, Build no próprio hetzner, sem registry, e Deploy da Stack no Swarm), e o `route.sh` publica `api.sync.acerola.app` no Caddy do servidor. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
+
+## Marca
+
+O ícone, a mascote e a arte do Acerola Sync vêm do [acerola-brand](https://github.com/acerola-labs/acerola-brand).
+A extensão leva a própria cópia em `acerola-sync/extension/svelte/static/` (ícone, logo e mascote),
+porque roda sem depender da CDN; o resto fica na CDN da marca:
+
+<p align="center">
+  <img src="https://cdn.acerola.app/brand/apps/sync/feature-graphic-logo.png" alt="Acerola Sync" width="45%">
+  <img src="https://cdn.acerola.app/brand/apps/sync/feature-graphic-mascot.png" alt="Acerola Sync com a mascote" width="45%">
+</p>
+
+- Arte do app (Play Store): `https://cdn.acerola.app/brand/apps/sync/feature-graphic-{logo,mascot}.png`
+- Banners do Sync, com os prints: `https://cdn.acerola.app/brand/apps/sync/banners/<rede>-<largura>x<altura>.png`
+  (GitHub, X, LinkedIn, Facebook, YouTube, Instagram) e a imagem de compartilhamento
+  `https://cdn.acerola.app/brand/apps/sync/share-1200x630.png`
+- Ícones de todas as plataformas: `https://cdn.acerola.app/brand/icons/logo/`
+- Banners das redes: `https://cdn.acerola.app/brand/banners/`
 
 ## Documentação
 
