@@ -19,6 +19,16 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.4 · 28 nov 2026
+
+Ícone, logo e mascote novos da marca Acerola.
+
+### Mudanças e melhorias
+
+- **Ícone da extensão** com o desenho atual da acerola, na barra do navegador, nos avisos e na
+  página cheia.
+- **Mascote** atualizada nas telas de boas-vindas e de lista vazia.
+
 ## 1.8.3 · 28 nov 2026
 
 Padrão Acerola atualizado, sem mudança para quem usa.
