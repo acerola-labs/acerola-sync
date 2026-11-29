@@ -7,7 +7,7 @@ Extensão de navegador do **Acerola Sync** (Chrome e Firefox, Manifest V3). Most
 ## Preview
 
 <p align="center">
-  <img src="https://cdn.acerola.app/brand/apps/sync/banners/github-2560x1280.png" alt="Acerola Sync: sua lista do AniList, marcada sozinha" width="80%">
+  <img src="../../docs/github/ptbr/hero.jpg" alt="Acerola Sync: sua lista do AniList, marcada sozinha" width="80%">
 </p>
 
 ---
