@@ -84,24 +84,6 @@ Uma tag por app, `<app>/vX.Y.Z`, sempre na `main` (`-rc.N` sai como pré-lançam
 
 O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webhook do GitHub dispara a Procedure `hetzner_acerola-sync` (Pull, Build no próprio hetzner, sem registry, e Deploy da Stack no Swarm), e o `route.sh` publica `api.sync.acerola.app` no Caddy do servidor. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
 
-## Marca
-
-O ícone, a mascote e a arte do Acerola Sync vêm do [acerola-brand](https://github.com/acerola-labs/acerola-brand).
-A extensão leva a própria cópia em `acerola-sync/extension/svelte/static/` (ícone, logo e mascote),
-porque roda sem depender da CDN; o resto fica na CDN da marca:
-
-<p align="center">
-  <img src="https://cdn.acerola.app/brand/apps/sync/feature-graphic-logo.png" alt="Acerola Sync" width="45%">
-  <img src="https://cdn.acerola.app/brand/apps/sync/feature-graphic-mascot.png" alt="Acerola Sync com a mascote" width="45%">
-</p>
-
-- Arte do app (Play Store): `https://cdn.acerola.app/brand/apps/sync/feature-graphic-{logo,mascot}.png`
-- Banners do Sync, com os prints: `https://cdn.acerola.app/brand/apps/sync/banners/<rede>-<largura>x<altura>.png`
-  (GitHub, X, LinkedIn, Facebook, YouTube, Instagram) e a imagem de compartilhamento
-  `https://cdn.acerola.app/brand/apps/sync/share-1200x630.png`
-- Ícones de todas as plataformas: `https://cdn.acerola.app/brand/icons/logo/`
-- Banners das redes: `https://cdn.acerola.app/brand/banners/`
-
 ## Documentação
 
 - Arquitetura e decisões: [docs/ARQUITETURA.md](docs/ARQUITETURA.md)
@@ -110,5 +92,5 @@ porque roda sem depender da CDN; o resto fica na CDN da marca:
 - Padrão Acerola (projeto e git): [`.claude/skills/acerola-project`](.claude/skills/acerola-project/SKILL.md) e [`.claude/skills/acerola-git`](.claude/skills/acerola-git/SKILL.md)
 - Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Regras do projeto e de commit: [CLAUDE.md](CLAUDE.md), [`acerola.config.json`](acerola.config.json) e [`.gitmessage`](.gitmessage)
-- Assets dos READMEs: [`docs/github/`](docs/github/) (a capa é gerada de `docs/github/source/hero.html`)
+- Assets dos READMEs: [`docs/github/`](docs/github/) (prints da extensão); a capa é o banner do Sync na CDN da marca, gerado no [acerola-brand](https://github.com/acerola-labs/acerola-brand) com esses prints
 - Licença: [LICENSE](LICENSE) (MPL-2.0, a mesma do acerola-reader)
