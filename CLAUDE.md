@@ -36,7 +36,7 @@ Antes de mexer, carregue a skill certa e siga-a:
 
 ## Deste projeto
 
-- Arquitetura e decisões: `docs/ARQUITETURA.md`. Extensão: `docs/EXTENSAO.md`.
+- Arquitetura e decisões: `docs/architecture.md`. Extensão: `docs/extension.md`.
 - Server (Rust): SQL só em `data/repositories`, cada repositório com o seu `mod tests`; `cmd/` não
   tem regra de negócio.
 - Extensão: todo componente em `lib/components/acerola-<nome>/` tem `.svelte` + `.test.ts` +
