@@ -13,17 +13,17 @@ Inspirado no MALSync, mas só com AniList e para uso pessoal: uma instância, um
 <table>
   <tr>
     <td colspan="2" align="center">
-      <img src="docs/github/ptbr/extension/prints/pagina-lista.png" width="640"><br>
+      <img src="docs/github/ptbr/prints/extension/page-list.png" width="640"><br>
       <sub><b>Página cheia</b> — a lista com os números do tipo e as fichas por status</sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="docs/github/ptbr/extension/prints/popup-lista.png" width="300"><br>
+      <img src="docs/github/ptbr/prints/extension/popup-list.png" width="300"><br>
       <sub><b>Popup</b> — continuar de onde parou, +1 e filtros</sub>
     </td>
     <td align="center">
-      <img src="docs/github/ptbr/extension/prints/popup-obra.png" width="300"><br>
+      <img src="docs/github/ptbr/prints/extension/popup-media.png" width="300"><br>
       <sub><b>Obra</b> — ficha, próximo episódio, onde assistir e sync só dela</sub>
     </td>
   </tr>
@@ -45,7 +45,7 @@ Inspirado no MALSync, mas só com AniList e para uso pessoal: uma instância, um
 | --- | --- | --- | --- |
 | [`acerola-sync/server/`](acerola-sync/server/README.md) | API e espelho do AniList | Rust + axum + sqlx + Postgres | [server/README.md](acerola-sync/server/README.md) |
 | [`acerola-sync/extension/`](acerola-sync/extension/README.md) | Extensão de navegador (Chrome e Firefox) | WXT + Svelte 5 + Tailwind v4 + GSAP | [extension/README.md](acerola-sync/extension/README.md) |
-| [`acerola-sync/server/.config/docker/`](acerola-sync/server/.config/docker/) | Imagem e compose do server | Docker | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) |
+| [`acerola-sync/server/.config/docker/`](acerola-sync/server/.config/docker/) | Imagem e compose do server | Docker | [docs/architecture.md](docs/architecture.md) |
 | [`.komodo/`](.komodo/) | Deploy do server no hetzner | Komodo + Swarm + Caddy | [Release e deploy](#release-e-deploy) |
 
 ## Como as peças se conectam
@@ -82,12 +82,12 @@ Uma tag por app, `<app>/vX.Y.Z`, sempre na `main` (`-rc.N` sai como pré-lançam
 | `extension/v1.2.0` | Sobe a versão, testa, gera os `.zip` de Chrome e Firefox e publica o Release. |
 | `server/v1.2.0` | Sobe a versão (commit de bump na `main`, que dispara o deploy). |
 
-O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webhook do GitHub dispara a Procedure `hetzner_acerola-sync` (Pull, Build no próprio hetzner, sem registry, e Deploy da Stack no Swarm), e o `route.sh` publica `api.sync.acerola.app` no Caddy do servidor. Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
+O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webhook do GitHub dispara a Procedure `hetzner_acerola-sync` (Pull, Build no próprio hetzner, sem registry, e Deploy da Stack no Swarm), e o `route.sh` publica `api.sync.acerola.app` no Caddy do servidor. Detalhes em [docs/architecture.md](docs/architecture.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
 
 ## Documentação
 
-- Arquitetura e decisões: [docs/ARQUITETURA.md](docs/ARQUITETURA.md)
-- Extensão (contextos, permissões, uso pessoal sem loja): [docs/EXTENSAO.md](docs/EXTENSAO.md)
+- Arquitetura e decisões: [docs/architecture.md](docs/architecture.md)
+- Extensão (contextos, permissões, uso pessoal sem loja): [docs/extension.md](docs/extension.md)
 - Padrão de design: [`.claude/skills/acerola-design/SKILL.md`](.claude/skills/acerola-design/SKILL.md)
 - Padrão Acerola (projeto e git): [`.claude/skills/acerola-project`](.claude/skills/acerola-project/SKILL.md) e [`.claude/skills/acerola-git`](.claude/skills/acerola-git/SKILL.md)
 - Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
