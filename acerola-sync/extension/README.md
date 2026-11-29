@@ -17,17 +17,17 @@ Extensão de navegador do **Acerola Sync** (Chrome e Firefox, Manifest V3). Most
 <table>
   <tr>
     <td rowspan="2" valign="top" align="center">
-      <img src="../../docs/github/ptbr/extension/prints/popup-lista.png" width="260"><br>
+      <img src="../../docs/github/ptbr/prints/extension/popup-list.png" width="260"><br>
       <sub><b>Popup — lista</b></sub>
     </td>
     <td align="center">
-      <img src="../../docs/github/ptbr/extension/prints/pagina-lista.png" width="520"><br>
+      <img src="../../docs/github/ptbr/prints/extension/page-list.png" width="520"><br>
       <sub><b>Página cheia</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="../../docs/github/ptbr/extension/prints/popup-obra.png" width="260"><br>
+      <img src="../../docs/github/ptbr/prints/extension/popup-media.png" width="260"><br>
       <sub><b>Obra</b></sub>
     </td>
   </tr>
@@ -82,4 +82,4 @@ Os testes visuais (`tests/e2e/visual.spec.ts`) medem o layout de verdade: pílul
 - `svelte/src/lib/tracking/` — adapters dos sites, runner e aviso na página.
 - `svelte/src/theme/` — cores (cópia do acerola-reader) e tokens de forma.
 
-Mais em [docs/EXTENSAO.md](../../docs/EXTENSAO.md).
+Mais em [docs/extension.md](../../docs/extension.md).
