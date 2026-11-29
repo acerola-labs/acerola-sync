@@ -46,7 +46,7 @@ Tudo que a extensão faz precisa ser declarado no manifest, gerado pelo WXT a pa
 ## 5. Segurança
 
 - O MV3 proíbe código remoto, `eval` e script inline. Tudo vai no bundle.
-- Tudo dentro da extensão é legível por quem tiver os arquivos. Nenhum segredo fica nela: o client secret e o token do AniList ficam no server (ver `ARQUITETURA.md`).
+- Tudo dentro da extensão é legível por quem tiver os arquivos. Nenhum segredo fica nela: o client secret e o token do AniList ficam no server (ver `architecture.md`).
 
 ## 6. Chamadas de rede e CORS
 
