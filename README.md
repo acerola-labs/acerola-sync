@@ -1,7 +1,7 @@
 # Acerola Sync
 
 <p align="center">
-  <img src="https://cdn.acerola.app/brand/apps/sync/banners/github-2560x1280.png" alt="Acerola Sync: sua lista do AniList, marcada sozinha" width="85%">
+  <img src="docs/github/ptbr/hero.jpg" alt="Acerola Sync: sua lista do AniList, marcada sozinha" width="85%">
 </p>
 
 Sua lista do AniList espelhada num servidor seu e marcada sozinha enquanto você assiste e lê. Uma extensão de navegador reconhece o episódio ou capítulo aberto (Sakura Mangás, MangaDex, Crunchyroll, Netflix e qualquer site que você cadastrar pela URL) e um server em Rust mantém tudo sincronizado com o AniList, anime e mangá.
@@ -92,5 +92,5 @@ O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webho
 - Padrão Acerola (projeto e git): [`.claude/skills/acerola-project`](.claude/skills/acerola-project/SKILL.md) e [`.claude/skills/acerola-git`](.claude/skills/acerola-git/SKILL.md)
 - Como contribuir: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Regras do projeto e de commit: [CLAUDE.md](CLAUDE.md), [`acerola.config.json`](acerola.config.json) e [`.gitmessage`](.gitmessage)
-- Assets dos READMEs: [`docs/github/`](docs/github/) (prints da extensão); a capa é o banner do Sync na CDN da marca, gerado no [acerola-brand](https://github.com/acerola-labs/acerola-brand) com esses prints
+- Assets dos READMEs: [`docs/github/`](docs/github/) (prints da extensão e a capa, gerada de `docs/github/source/hero.html`)
 - Licença: [LICENSE](LICENSE) (MPL-2.0, a mesma do acerola-reader)
