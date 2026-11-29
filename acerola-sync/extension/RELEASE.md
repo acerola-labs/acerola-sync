@@ -19,6 +19,10 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.7 · 29 nov 2026
+
+Página do projeto com a capa do próprio repositório, sem mudança para quem usa.
+
 ## 1.8.6 · 29 nov 2026
 
 Documentação organizada no padrão Acerola, sem mudança para quem usa.
