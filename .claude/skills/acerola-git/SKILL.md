@@ -113,6 +113,9 @@ Instalação: `node scripts/git/setup-git.mjs` (grava o Git-Flow, o template e r
   `uses: actions/checkout@<sha> # v7`. A organização `acerola-labs` recusa qualquer outra (o
   workflow nem inicia). Toolchain pelo próprio runner (`rustup`, `apt`), release com `gh`. O
   Dependabot atualiza o SHA.
+- Repositório com mais de um app que se baixa (ex.: acerola-reader, Android e desktop): o título leva
+  o app, `Acerola <App> vX.Y.Z` (`Acerola Android v1.1.2`), para as releases não saírem com o mesmo
+  nome.
 - `<local>-release.yml` cria a release do GitHub da tag, com o título `Versão X.Y.Z` e as notas da
   seção da versão no `RELEASE.md` (`node scripts/release/release-notes.mjs X.Y.Z`).
 - 🔒 **Deploy pelo Komodo, com dois webhooks no GitHub de cada app** (JSON, evento `push`, o
