@@ -3,10 +3,15 @@
 # THE PROJECT BRANCH GUARD.
 #
 # Runs in the git hooks (pre-commit, pre-merge-commit, pre-push), so it applies to everyone:
-# terminal, Claude and Tower. It refuses:
+# terminal, Claude and Tower. Everything enters by pull request, and every commit is made in a
+# worktree. It refuses:
 #
-#   main        → commit, merge and push. main belongs to the admin.
-#   develop     → direct commits. It only receives finished features, by merge.
+#   main, develop → commit, merge and push. They only receive pull requests (merged on GitHub).
+#   main checkout → commit. Work happens in a worktree, never in the repository's own folder.
+#   tags          → push of a tag that is lightweight or whose message is not
+#                   `Versão X.Y.Z: <o que muda>` (the tag may carry a prefix: server/v1.6.1).
+#
+# The only push to main/develop allowed is the one that creates the branch on a new remote.
 #
 # The admin unlocks their own machine ONCE, and only it:
 #
@@ -24,8 +29,8 @@ if [ "$(git config --get project.admin 2>/dev/null)" = "true" ]; then
   exit 0
 fi
 
+zero=0000000000000000000000000000000000000000
 branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)
-git_dir=$(git rev-parse --git-dir 2>/dev/null)
 
 refuse() {
   printf '\n' >&2
@@ -38,38 +43,71 @@ refuse() {
   exit 1
 }
 
+is_protected() {
+  case "$1" in main | master | develop) return 0 ;; esac
+  return 1
+}
+
+# True in the repository's own folder; false in a worktree and in a submodule.
+in_main_checkout() {
+  [ -n "$(git rev-parse --show-superproject-working-tree 2>/dev/null)" ] && return 1
+  [ "$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)" = \
+    "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" ]
+}
+
 case "$action" in
   commit)
-    if [ "$branch" = "main" ]; then
+    if is_protected "$branch"; then
       refuse \
-        'A branch "main" é protegida. Ninguém salva alterações direto nela.' \
-        'Peça ao Claude: "começa uma feature de <o que você está fazendo>". Ele cria a branch certa e leva as alterações junto.'
+        "A branch \"$branch\" é protegida. Ninguém salva alterações direto nela: tudo entra por pull request." \
+        'Peça ao Claude: "começa uma feature de <o que você está fazendo>". Ele cria a worktree e a branch certas e leva as alterações junto.'
     fi
 
-    # Finishing a merge in progress is allowed: it is the feature merge arriving.
-    if [ "$branch" = "develop" ] && [ ! -f "$git_dir/MERGE_HEAD" ]; then
+    if in_main_checkout; then
       refuse \
-        'Na branch "develop" só entram funcionalidades prontas, por merge.' \
-        'Peça ao Claude: "começa uma feature de <o que você está fazendo>". Ele cria a branch certa e leva as alterações junto.'
+        'Aqui é a pasta principal do projeto. Alterações são salvas numa worktree, nunca nela.' \
+        'Peça ao Claude: "começa uma feature de <o que você está fazendo>". Ele cria a worktree e leva as alterações junto.'
     fi
     ;;
 
   merge)
-    if [ "$branch" = "main" ]; then
+    if is_protected "$branch"; then
       refuse \
-        'Juntar alterações na "main" é tarefa de quem administra o projeto.' \
-        'As funcionalidades terminam na "develop". Peça ao Claude: "terminei, pode juntar na develop".'
+        "Juntar alterações na \"$branch\" só acontece pelo pull request, no GitHub." \
+        'Peça ao Claude: "terminei, abre o PR para a develop".'
     fi
     ;;
 
   push)
     # git sends one line per pushed ref: <local> <sha> <remote> <sha>.
-    while read -r _local_ref _local_sha remote_ref _remote_sha; do
-      if [ "$remote_ref" = "refs/heads/main" ]; then
-        refuse \
-          'Enviar para a "main" é tarefa de quem administra o projeto.' \
-          'Envie a "develop" ou a sua branch de feature. Peça ao Claude: "envia a develop".'
-      fi
+    while read -r _local_ref local_sha remote_ref remote_sha; do
+      [ -z "$remote_ref" ] && continue
+      [ "$local_sha" = "$zero" ] && continue # deleting a ref
+
+      case "$remote_ref" in
+        refs/heads/main | refs/heads/master | refs/heads/develop)
+          [ "$remote_sha" = "$zero" ] && continue # creating the branch on a new remote
+          refuse \
+            "Enviar direto para a \"${remote_ref#refs/heads/}\" não pode: tudo entra por pull request." \
+            'Envie a sua branch de feature e peça ao Claude: "abre o PR para a develop".'
+          ;;
+        refs/tags/*)
+          tag=${remote_ref#refs/tags/}
+          if [ "$(git cat-file -t "$local_sha" 2>/dev/null)" != "tag" ]; then
+            refuse \
+              "A tag \"$tag\" é leve, sem mensagem." \
+              "Crie com mensagem: git tag -a $tag -m \"Versão X.Y.Z: o que muda, numa frase\"."
+          fi
+          # Only the last segment is the version: server/v1.6.1, p2p/prod/v1.1.0 and v0.5.3 all work.
+          ver=$(printf '%s' "${tag##*/}" | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\(-[0-9A-Za-z.]*\)\{0,1\}\)$/\1/p')
+          msg=$(git cat-file tag "$local_sha" | sed '1,/^$/d' | sed -n '1p')
+          if [ -z "$ver" ] || ! printf '%s' "$msg" | grep -Eq "^Versão $ver: [^ ].*\$"; then
+            refuse \
+              "A tag \"$tag\" está fora do padrão. Mensagem recebida: \"$msg\"." \
+              "A mensagem é exatamente: Versão ${ver:-X.Y.Z}: <o que muda, numa frase>."
+          fi
+          ;;
+      esac
     done
     ;;
 esac
