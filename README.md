@@ -46,7 +46,6 @@ Inspirado no MALSync, mas só com AniList e para uso pessoal: uma instância, um
 | [`acerola-sync/server/`](acerola-sync/server/README.md) | API e espelho do AniList | Rust + axum + sqlx + Postgres | [server/README.md](acerola-sync/server/README.md) |
 | [`acerola-sync/extension/`](acerola-sync/extension/README.md) | Extensão de navegador (Chrome e Firefox) | WXT + Svelte 5 + Tailwind v4 + GSAP | [extension/README.md](acerola-sync/extension/README.md) |
 | [`acerola-sync/server/.config/docker/`](acerola-sync/server/.config/docker/) | Imagem e compose do server | Docker | [docs/architecture.md](docs/architecture.md) |
-| [`.komodo/`](.komodo/) | Deploy do server no hetzner | Komodo + Swarm + Caddy | [Release e deploy](#release-e-deploy) |
 
 ## Como as peças se conectam
 
@@ -80,9 +79,9 @@ Uma tag por app, `<app>/vX.Y.Z`, sempre na `main` (`-rc.N` sai como pré-lançam
 | Tag | O que acontece |
 | --- | --- |
 | `extension/v1.2.0` | Sobe a versão, testa, gera os `.zip` de Chrome e Firefox e publica o Release. |
-| `server/v1.2.0` | Sobe a versão (commit de bump na `main`, que dispara o deploy). |
+| `server/v1.2.0` | Confere a versão e publica a imagem `ghcr.io/acerola-labs/acerola-sync-server:1.2.0`. |
 
-O deploy é do Komodo, em [`.komodo/`](.komodo/): a cada push na `main`, o webhook do GitHub dispara a Procedure `hetzner_acerola-sync` (Pull, Build no próprio hetzner, sem registry, e Deploy da Stack no Swarm), e o `route.sh` publica `api.sync.acerola.app` no Caddy do servidor. Detalhes em [docs/architecture.md](docs/architecture.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
+A imagem do server é publicada em `ghcr.io/acerola-labs/acerola-sync-server` pelo workflow [`server-release.yml`](.github/workflows/server-release.yml) a cada tag `server/vX.Y.Z`; o deploy (`api.sync.acerola.app`) é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s). Detalhes em [docs/architecture.md](docs/architecture.md#release-e-deploy) e o modelo de notas em [RELEASE.md](RELEASE.md).
 
 ## Documentação
 
