@@ -1,13 +1,31 @@
-# A single compose, local and on the server. Starts only the server: Postgres is external (the
-# address comes from `DATABASE_URL` in the server `.env`).
+# Local only: the server and its own Postgres, nothing external. Production runs the published
+# image (ghcr.io/acerola-labs/acerola-sync-server) through acerola-labs/acerola-gitops.
 #
-# - Port bound to `127.0.0.1`: locally the extension uses http://localhost:3010; on the server
-#   nobody from outside reaches it.
-# - `proxy` network (external): on the server, Caddy reaches the container through it and
-#   handles domain and TLS. Locally `mise run build:server` creates the network if missing.
+# - The server `.env` brings ENCRYPTION_KEY, ANILIST_CLIENT_ID and the optional variables
+#   (see `.env.example`). DATABASE_URL is set here and points to the `postgres` service.
+# - Port bound to `127.0.0.1`: the extension uses http://localhost:3010. Postgres is not published.
 name: acerola-sync
 
 services:
+  postgres:
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    container_name: acerola-sync-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acerola
+      # Only reachable from the compose network.
+      POSTGRES_PASSWORD: acerola
+      POSTGRES_DB: acerola_sync
+    volumes:
+      # Postgres 19 keeps its files under /var/lib/postgresql/19/.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U acerola -d acerola_sync']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
   server:
     container_name: acerola-sync-server
     image: acerola-sync-server
@@ -17,20 +35,19 @@ services:
     env_file:
       - path: ../../.env
         required: true
+    environment:
+      DATABASE_URL: postgres://acerola:acerola@postgres:5432/acerola_sync
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
     ports:
       - '127.0.0.1:3010:3010'
-    networks:
-      - proxy
     logging:
       driver: json-file
       options:
         max-size: '10m'
         max-file: '3'
-    # Lets the container reach a Postgres running on the host machine through
-    # `host.docker.internal` (on Linux that name does not exist without this).
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
     # The check uses the `bash` already in the image: no installing `curl` just for this.
     # `start_period` gives time to the migrations, which the server applies on startup.
     healthcheck:
@@ -46,6 +63,5 @@ services:
       retries: 3
       start_period: 30s
 
-networks:
-  proxy:
-    external: true
+volumes:
+  postgres-data:
