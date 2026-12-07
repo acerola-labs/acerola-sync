@@ -7,13 +7,22 @@
 # ghcr.io/acerola-labs/acerola-sync-server by .github/workflows/server-release.yml on every `server/vX.Y.Z`
 # tag; the deploy lives in acerola-labs/acerola-gitops (Argo CD on k3s).
 
-FROM rust:1.98.1-bookworm@sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e AS build
+FROM rust:1.98.1-bookworm@sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e AS chef
+RUN cargo install cargo-chef --locked --version 0.1.78
 WORKDIR /repo/server
+
+# cargo-chef: the dependencies get their own layer, keyed only on Cargo.toml and Cargo.lock, so the
+# registry cache of the release workflow keeps them between versions and only the app recompiles.
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS build
+COPY --from=planner /repo/server/recipe.json recipe.json
+RUN cargo chef cook --release --locked --recipe-path recipe.json
 COPY Cargo.toml Cargo.lock ./
 COPY src src
-RUN --mount=type=cache,id=acerola-sync-cargo,target=/usr/local/cargo/registry,sharing=locked \
-    --mount=type=cache,id=acerola-sync-target,target=/repo/server/target,sharing=locked \
-    cargo build --release --locked \
+RUN cargo build --release --locked \
     && cp target/release/acerola-sync /usr/local/bin/acerola-sync
 
 FROM debian:12.15-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS app
