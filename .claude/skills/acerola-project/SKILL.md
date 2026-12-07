@@ -143,7 +143,7 @@ docs/
   `home-screen`, `config`, nome em português ou o nome de outra tela.
 - **Só print do app atual.** Tela que mudou: tira o print de novo e apaga o antigo; print legado
   não fica em pasta, README, vídeo nem CDN. Sem print novo da tela, ela sai da galeria.
-- Na CDN da marca, o mesmo nome: `brand/apps/<app>/prints/<grupo>/<tela>.png`.
+- Na CDN da marca, o mesmo nome: `prints/<app>/<grupo>/<tela>.png`.
 
 ## 4. Dentro de cada app
 
