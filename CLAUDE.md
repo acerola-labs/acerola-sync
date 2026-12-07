@@ -12,6 +12,18 @@ Vale para toda tag deste repositório, sem exceção e sem desvio.
 - Nunca `[tipo](local): …`: esse formato é do commit de merge (`[merge](local): Versão X.Y.Z`), não
   da tag.
 
+## Regra core: fluxo git 🔒
+
+Vale para todo commit, branch, push e PR deste repositório, sem exceção e sem desvio.
+
+- **Worktree sempre**: nada é salvo na pasta principal do projeto. Todo trabalho nasce em
+  `git worktree add ../<repo>-<nome> -b feature/<nome> origin/develop`.
+- **100% via PR**: `main` e `develop` não recebem commit, merge nem push direto. Tudo entra por
+  pull request com base `develop`; título no mesmo formato do commit, `[tipo](local): Mensagem`.
+- **Depois do merge**: apague a worktree e a branch (`git worktree remove`, `git branch -d`).
+- **Imposto por código**: `scripts/git/branch-guard.sh` e `scripts/git/commit-msg.mjs`, pelo
+  lefthook, bloqueiam o que fugir disso. Nunca use `--no-verify`: se bloquear, corrija a causa.
+
 ## Padrão Acerola — REGRA OBRIGATÓRIA
 
 Antes de mexer, carregue a skill certa e siga-a:
@@ -65,7 +77,9 @@ Antes de mexer, carregue a skill certa e siga-a:
   `node scripts/release/bump.mjs <extension|server> X.Y.Z`, e nenhum workflow faz commit; cada tag
   confere a versão contra o manifesto. Só a extensão (que se baixa) tem release do GitHub, com o
   título `Versão X.Y.Z` e o texto da seção `## X.Y.Z · data` de `acerola-sync/extension/RELEASE.md`,
-  com a instalação (`.github/release/extension.md`) embaixo. O server sai pelo Komodo no merge.
+  com a instalação (`.github/release/extension.md`) embaixo. O server sai como imagem
+  (`ghcr.io/acerola-labs/acerola-sync-server`, workflow `server-release.yml` na tag `server/vX.Y.Z`); o
+  deploy é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s).
 - **Pastas**: os apps moram em `acerola-sync/extension/` e `acerola-sync/server/`; o local de
   commit do server é `backend`, não `server`, para manter o histórico.
 - **Extensão sem rotas**: telas em `lib/screens/` (o WXT não tem router) e import por `$lib/*`

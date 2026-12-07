@@ -16,10 +16,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const SETTINGS = {
-	// This repository's hooks live in its own folder. Without it, a global core.hooksPath
-	// (e.g. ~/.git-hooks) makes `lefthook install` write to the global folder and replace the
-	// hooks of EVERY repository.
-	'core.hooksPath': '.git/hooks',
 	'gitflow.branch.master': 'main',
 	'gitflow.branch.develop': 'develop',
 	'gitflow.prefix.feature': 'feature/',
@@ -51,14 +47,24 @@ try {
 }
 
 if (inside) {
+	// This repository's hooks live in its own folder. Without it, a global core.hooksPath
+	// (e.g. ~/.git-hooks) makes `lefthook install` write to the global folder and replace the
+	// hooks of EVERY repository. The path is ABSOLUTE and points to the common git dir: a relative
+	// `.git/hooks` does not exist inside a worktree (there `.git` is a file), so every hook would
+	// silently stop running in the worktrees, where all the work happens.
+	const hooksDir = `${run('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'])}/hooks`;
+	const currentHooksPath = readLocal('core.hooksPath');
+	if (currentHooksPath === '' || currentHooksPath === '.git/hooks') {
+		run('git', ['config', '--local', 'core.hooksPath', hooksDir]);
+	}
 	for (const [key, value] of Object.entries(SETTINGS)) {
 		if (readLocal(key) === '') run('git', ['config', '--local', key, value]);
 	}
 	// lefthook refuses any custom core.hooksPath unless forced. Forcing is safe only when the local
-	// value is this repository's own .git/hooks (set above): the local value wins over a global one,
-	// so the hooks land here and a global ~/.git-hooks stays untouched.
+	// value is this repository's own hooks folder (set above): the local value wins over a global
+	// one, so the hooks land here and a global ~/.git-hooks stays untouched.
 	const command =
-		readLocal('core.hooksPath') === '.git/hooks' ? 'lefthook install --force' : 'lefthook install';
+		readLocal('core.hooksPath') === hooksDir ? 'lefthook install --force' : 'lefthook install';
 	// One command string through the shell: mise/scoop install lefthook as a .cmd/.ps1 shim, which
 	// execFile can't run, and passing an args array with shell: true is deprecated (DEP0190).
 	const install = spawnSync(command, { stdio: 'inherit', shell: true });
