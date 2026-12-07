@@ -6,8 +6,19 @@ description: Como todo app Acerola tem que parecer e se comportar visualmente (w
 # Design Acerola
 
 Fonte da verdade visual de **todos** os apps Acerola. O padrão nasceu no acerola-sync. Os arquivos
-publicados ficam no brand book (`/brand/css/tokens.css`, `theme.css`, `components.css`,
-`tokens.json`, `/brand/logo`, `/brand/mascot`).
+publicados ficam no brand book (`/css/tokens.css`, `theme.css`, `components.css`,
+`tokens.json`, `/logos`, `/icons`, `/banners`), e a CDN (`https://cdn.acerola.app`) serve a mesma
+árvore, sempre `/<tipo>/<assunto>/<estilo>/<formato>/<arquivo>`:
+
+| Quer | Endereço |
+|---|---|
+| Logo (SVG) | `/logos/<acerola\|mascot>/<default\|pixel>/svg/<foreground\|plate\|mono>.svg` |
+| Logo (PNG) | `/logos/<assunto>/<estilo>/png/<tamanho>/<forma>.png` |
+| Kit de ícone de app | `/icons/<assunto>/<estilo>/<plataforma>/…` (android, androidtv, ios, macos, tvos, watchos, web) |
+| Banner, share, Play Store e prévia | `/banners/<app>/<rede\|share\|playstore\|preview>/…` |
+| Prints | `/prints/<app>/<grupo>/<tela>.png` |
+
+App novo nunca cria pasta na CDN fora de `banners/<app>/` e `prints/<app>/`.
 
 **Regra zero:** isto não é sugestão. O hook `scripts/design/check-design.mjs` recusa o arquivo que
 fugir das regras marcadas com 🔒. Exceção só com `design-allow: <motivo>` na linha, e o motivo
@@ -144,9 +155,9 @@ toda ação em até 100ms (toast, `pop`, troca de estado).
 
 | Peça | Arquivo | Uso |
 |---|---|---|
-| Ícone de app | `logo/acerola-logo-foreground.svg` · `icons/logo/web/favicon.ico` · `logo/png/` | app, favicon (só o SVG foreground), aba, notificação, barra |
-| Ícone com fundo | `logo/acerola-logo.svg` | **só imagem** (README, post). Nunca ícone de app |
-| Mascote | `mascot/acerola-mascot.svg` | boas-vindas, vazio, perfil, avatar, aviso, hero |
+| Ícone de app | `logos/acerola/default/svg/foreground.svg` · `icons/acerola/default/web/favicon.ico` · `logos/acerola/default/png/` | app, favicon (só o SVG foreground), aba, notificação, barra |
+| Ícone com fundo | `logos/acerola/default/svg/plate.svg` | **só imagem** (README, post). Nunca ícone de app |
+| Mascote | `logos/mascot/default/svg/foreground.svg` | boas-vindas, vazio, perfil, avatar, aviso, hero |
 
 - A acerola é o ícone; a mascote é a personalidade. A mascote nunca vira ícone de app.
 - Nunca recolorir, esticar, girar ou redesenhar ícone ou mascote.
@@ -173,7 +184,7 @@ toda ação em até 100ms (toast, `pop`, troca de estado).
 | Plataforma | Como pega os tokens |
 |---|---|
 | Svelte/Tailwind (web, extensão, Tauri) | `@import 'tailwindcss'` + `tailwind.css` (ou `theme.css` + fontes) + `components.css` |
-| HTML/CSS solto | `<link rel="stylesheet" href="…/brand/css/acerola.css">` |
+| HTML/CSS solto | `<link rel="stylesheet" href="…/css/acerola.css">` |
 | Android (Compose) | gere o `Color.kt`/`Shape.kt` a partir do `tokens.json`; mesmos nomes de papel |
 | Rust/CLI/TUI | `tokens.json` (cores em hex) para o tema do terminal |
 
