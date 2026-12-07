@@ -6,11 +6,8 @@ rust = "1.98"
 [tasks."build:server"]
 description = "Rebuilda a imagem do server e sobe o container"
 dir = "{{config_root}}/server/.config/docker"
-# A rede `proxy` é a do Caddy no servidor; localmente é criada vazia se ainda não existir.
-run = [
-  "docker network inspect proxy >/dev/null 2>&1 || docker network create proxy",
-  "docker compose up -d --build",
-]
+# Sobe junto o Postgres local do compose.
+run = "docker compose up -d --build"
 
 [tasks."build:extension"]
 description = "Gera a extensão (Chrome) em extension/.output, com o id fixo"

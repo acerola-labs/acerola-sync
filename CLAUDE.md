@@ -77,7 +77,9 @@ Antes de mexer, carregue a skill certa e siga-a:
   `node scripts/release/bump.mjs <extension|server> X.Y.Z`, e nenhum workflow faz commit; cada tag
   confere a versão contra o manifesto. Só a extensão (que se baixa) tem release do GitHub, com o
   título `Versão X.Y.Z` e o texto da seção `## X.Y.Z · data` de `acerola-sync/extension/RELEASE.md`,
-  com a instalação (`.github/release/extension.md`) embaixo. O server sai pelo Komodo no merge.
+  com a instalação (`.github/release/extension.md`) embaixo. O server sai como imagem
+  (`ghcr.io/acerola-labs/acerola-sync-server`, workflow `server-release.yml` na tag `server/vX.Y.Z`); o
+  deploy é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s).
 - **Pastas**: os apps moram em `acerola-sync/extension/` e `acerola-sync/server/`; o local de
   commit do server é `backend`, não `server`, para manter o histórico.
 - **Extensão sem rotas**: telas em `lib/screens/` (o WXT não tem router) e import por `$lib/*`

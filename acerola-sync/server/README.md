@@ -41,4 +41,4 @@ Os testes de fluxo (`tests/flows.rs`) rodam contra um Postgres de verdade e um A
 
 ## Deploy
 
-Pelo Komodo, em [`.komodo/`](../../.komodo/) na raiz do repo, com a imagem do [`.config/docker/dockerfile`](.config/docker/dockerfile). Veja [Release e deploy](../../README.md#release-e-deploy).
+A imagem do [`.config/docker/dockerfile`](.config/docker/dockerfile) é publicada em `ghcr.io/acerola-labs/acerola-sync-server` pelo workflow [`server-release.yml`](../../.github/workflows/server-release.yml) a cada tag `server/vX.Y.Z`; o deploy é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s). Veja [Release e deploy](../../README.md#release-e-deploy).

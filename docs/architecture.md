@@ -21,8 +21,8 @@ flowchart LR
     UI[Popup<br/>Svelte 5] --> API
     SW -->|HTTPS + token de sessão| API
   end
-  subgraph Servidor [hetzner · Swarm do Komodo, atrás do Caddy]
-    API[server<br/>Rust + axum] <--> PG[(Postgres<br/>container do config, via DATABASE_URL)]
+  subgraph Servidor [k3s · Argo CD, imagem do GHCR]
+    API[server<br/>Rust + axum] <--> PG[(Postgres<br/>via DATABASE_URL)]
     SCH[scheduler<br/>tokio, decide em memória] -->|só quando algo vence| PG
   end
   API -->|escrita na hora| AL[AniList GraphQL]
@@ -215,7 +215,7 @@ A primeira olhada só monta a base, sem avisar o acumulado. Cada aviso vai pelo 
 
 ## 5. Deploy
 
-`acerola-sync/server/.config/docker/compose.yml` sobe só o `server`. O Postgres é externo e vem do `DATABASE_URL` do `.env`. Em produção ele é o container `postgres` do repositório `config` (Komodo Deployment no hetzner, `configuration/apps/postgres`), na mesma rede `edge` da stack e sem porta publicada: `postgres://acerola_sync:…@postgres:5432/acerola_sync`. Banco e usuário são criados pelo script de init daquele app, a partir da Variable `ACEROLA_SYNC_DB_PASSWORD`; o backup diário (`pg_dumpall`, 14 dias) fica em `/opt/postgres/backups` no servidor. TLS e domínio ficam no Caddy do servidor. O endereço do server é configurado na extensão (ex.: `https://api.sync.acerola.app`), e a extensão não precisa saber onde ele roda.
+`acerola-sync/server/.config/docker/compose.yml` é só para rodar local: sobe o `server` e um Postgres próprio (sem porta publicada; o `DATABASE_URL` aponta para ele), e o resto das variáveis vem do `server/.env`. Em produção, a imagem `ghcr.io/acerola-labs/acerola-sync-server` (publicada pelo `server-release.yml` a cada tag `server/vX.Y.Z`) roda no k3s pelo Argo CD, com o deploy no repo `acerola-labs/acerola-gitops`: lá ficam o Postgres, os segredos (`DATABASE_URL`, `ENCRYPTION_KEY`), o domínio `api.sync.acerola.app` e o TLS. O container escuta na porta 3010 (`SERVER_PORT`), sem root, e responde `GET /health`. O endereço do server é configurado na extensão (ex.: `https://api.sync.acerola.app`), e a extensão não precisa saber onde ele roda.
 
 ## 6. Testes
 
@@ -239,7 +239,7 @@ Tags por app, `<app>/vX.Y.Z` (desvio do padrão Acerola, que usa uma tag `vX.Y.Z
 | Tag | Workflow | O que faz |
 |---|---|---|
 | `extension/v1.2.0` | `.github/workflows/extension-release.yml` | Sobe a versão do `extension/package.json`, testa, gera os `.zip` de Chrome e Firefox, devolve o commit `[build](extension): Versão …` para `main` e `develop` e publica o Release (pré-lançamento numa tag `-rc.N`). |
-| `server/v1.2.0` | `.github/workflows/server-release.yml` | Só sobe a versão do `server/Cargo.toml`/`Cargo.lock` e devolve o commit `[build](backend): Versão …` para `main` e `develop`. Sem Release, sem imagem. |
+| `server/v1.2.0` | `.github/workflows/server-release.yml` | Confere que a tag está na `main` e bate com o `server/Cargo.toml`, e publica `ghcr.io/acerola-labs/acerola-sync-server:1.2.0` (amd64 e arm64). Sem Release do GitHub. |
 
 O bump é o `scripts/release/bump.mjs` (testado em `npm run test:release`). O commit do bot vai para
 a `main` e a `develop` com o `GITHUB_TOKEN` do próprio job (`contents: write`; os hooks do lefthook
@@ -249,12 +249,10 @@ campo `tag`: o workflow lê a tag informada em vez da do push.
 Testes: `Tests/Extension` (`extension-tests.yml`: prettier, design, i18n, tipos, testes e build) e
 `Tests/Server` (`server-tests.yml`: fmt, clippy e testes) rodam em push e PR na `develop` e na `main`.
 
-**Deploy do server** (Komodo, `.komodo/` na raiz): a cada push na `main` o webhook do GitHub
-dispara a Procedure `hetzner_acerola-sync`: Pull do repo no hetzner, Build da imagem no próprio hetzner
-(sem registry, tag `<commit>-hetzner`) e Deploy da Stack no Swarm do servidor. O `komodo.sh`
-confere a imagem e o `route.sh` grava `api.sync.acerola.app` no Caddy do servidor
-(`conf.d/hetzner_acerola-sync.caddy`, rede `edge`). A Action `hetzner_acerola-sync_rollback` volta
-a versão anterior.
+**Deploy do server**: a tag `server/vX.Y.Z` publica a imagem em
+`ghcr.io/acerola-labs/acerola-sync-server` pelo workflow `server-release.yml` (uma imagem por arquitetura,
+cada uma no runner nativo, e o manifest `X.Y.Z` com as duas). O deploy é do repo
+`acerola-labs/acerola-gitops` (Argo CD no k3s): voltar de versão é apontar a tag anterior lá.
 
 No GitHub:
 
@@ -262,9 +260,8 @@ No GitHub:
   a pública e põe no `key` do manifest: é daí que sai o id fixo da extensão (o mesmo em qualquer
   PC, e o retorno do login do AniList depende dele). A mesma chave fica no 1Password, item
   "ACEROLA SYNC EXTENSION KEY", que o `mise run build:extension` usa no build local.
-- **Webhooks**: o da Sync `acerola-sync` e o da Procedure `hetzner_acerola-sync` do Komodo, no push.
+- **Imagem**: o `server-release.yml` publica no GHCR com o `GITHUB_TOKEN` do próprio job
+  (`packages: write`), sem segredo extra.
 
-No Komodo, as Variables secretas `ACEROLA_SYNC_DATABASE_URL` e `ACEROLA_SYNC_ENCRYPTION_KEY`, mais
-`ACEROLA_SYNC_DB_PASSWORD`, que o Postgres do `config` usa para criar o usuário `acerola_sync`
-(é a mesma senha que vai dentro da `ACEROLA_SYNC_DATABASE_URL`).
+Os segredos de produção (`DATABASE_URL`, `ENCRYPTION_KEY`) ficam no `acerola-labs/acerola-gitops`.
 Os valores de desenvolvimento ficam no `server/.env` local (fora do git).
