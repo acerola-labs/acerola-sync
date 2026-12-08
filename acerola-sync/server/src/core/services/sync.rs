@@ -150,9 +150,10 @@ pub async fn start(
     let state = state.clone();
     let user = user.clone();
     tokio::spawn(async move {
-        if let Err(error) = execute(&state, &user, prepared).await {
-            tracing::warn!("[Sync] Background sync failed: {}", error);
-        }
+        let Err(error) = execute(&state, &user, prepared).await else {
+            return;
+        };
+        tracing::warn!("[Sync] Background sync failed: {error}");
     });
     Ok(run)
 }
