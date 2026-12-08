@@ -4,7 +4,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 
 export default defineContentScript({
 	matches: ['*://*.sakuramangas.org/*', '*://sakuramangas.org/*'],
-	main() {
-		startTracking(sakuraMangas);
+	main(ctx) {
+		startTracking(sakuraMangas, ctx);
 	}
 });

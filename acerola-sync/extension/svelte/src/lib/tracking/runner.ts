@@ -4,8 +4,9 @@ import { STORAGE_KEYS } from '$lib/constants/storage-keys';
 import { sendMessage } from '$lib/messaging';
 import { m } from '$lib/paraglide/messages';
 import { browser } from 'wxt/browser';
+import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { storage } from 'wxt/utils/storage';
-import { dismissToast, setFab, showToast, type ToastOptions } from './toast';
+import { dismissToast, removeDock, setFab, showToast, type ToastOptions } from './toast';
 import type { CurrentPage, DetectedPage, SiteAdapter } from './types';
 
 const URL_POLL_MS = 1000;
@@ -52,11 +53,15 @@ async function detectWithRetry(adapter: SiteAdapter, isCurrent: () => boolean) {
 }
 
 /** Waits for the site trigger: time on the page (manga) or 85% of the video (anime). */
-function waitForTrigger(adapter: SiteAdapter, onFire: () => void): Cancel {
+function waitForTrigger(
+	adapter: SiteAdapter,
+	ctx: ContentScriptContext,
+	onFire: () => void
+): Cancel {
 	if (adapter.trigger === 'delay') {
-		let timer: ReturnType<typeof setTimeout> | undefined;
+		let timer: number | undefined;
 		void storage.getItem<number>(STORAGE_KEYS.mangaDelaySeconds).then((seconds) => {
-			timer = setTimeout(onFire, (seconds ?? DEFAULT_MANGA_DELAY_SECONDS) * 1000);
+			timer = ctx.setTimeout(onFire, (seconds ?? DEFAULT_MANGA_DELAY_SECONDS) * 1000);
 		});
 		return () => clearTimeout(timer);
 	}
@@ -69,7 +74,7 @@ function waitForTrigger(adapter: SiteAdapter, onFire: () => void): Cancel {
 			onFire();
 		}
 	};
-	const interval = setInterval(check, 2000);
+	const interval = ctx.setInterval(check, 2000);
 	return () => clearInterval(interval);
 }
 
@@ -104,7 +109,11 @@ async function track(page: DetectedPage, resolved: Resolved) {
 	});
 }
 
-async function handlePage(adapter: SiteAdapter, isCurrent: () => boolean): Promise<Cancel | void> {
+async function handlePage(
+	adapter: SiteAdapter,
+	ctx: ContentScriptContext,
+	isCurrent: () => boolean
+): Promise<Cancel | void> {
 	const page = await detectWithRetry(adapter, isCurrent);
 	if (!page || !isCurrent()) return;
 
@@ -146,7 +155,7 @@ async function handlePage(adapter: SiteAdapter, isCurrent: () => boolean): Promi
 		durationMs: DETECTED_TOAST_MS
 	});
 
-	return waitForTrigger(adapter, () => void track(page, resolved));
+	return waitForTrigger(adapter, ctx, () => void track(page, resolved));
 }
 
 /** What is open in the tab: the chapter/episode or, if not, the media page. */
@@ -236,7 +245,7 @@ export function isCustomSite(adapter: Pick<SiteAdapter, 'id'>): boolean {
  * On a custom site the button stays on every page and opens the extension: there the media card
  * cannot be built (no cover, uncertain title), and the popup already shows what it finds in the tab.
  */
-async function refreshFab(adapter: SiteAdapter, retry = true) {
+async function refreshFab(adapter: SiteAdapter, ctx: ContentScriptContext, retry = true) {
 	if (isCustomSite(adapter)) {
 		await setFab({
 			icon: FAB_ICON,
@@ -249,8 +258,8 @@ async function refreshFab(adapter: SiteAdapter, retry = true) {
 	const hasWork = Boolean(adapter.pageKey(new URL(href))) || Boolean(await currentPage(adapter));
 	if (href !== location.href) return;
 	if (!hasWork && retry) {
-		setTimeout(() => {
-			if (href === location.href) void refreshFab(adapter, false);
+		ctx.setTimeout(() => {
+			if (href === location.href) void refreshFab(adapter, ctx, false);
 		}, DETECT_RETRY_MS);
 	}
 	await setFab(
@@ -267,8 +276,12 @@ async function refreshFab(adapter: SiteAdapter, retry = true) {
 /**
  * Content script loop: follows the URL (the sites are SPAs), detects the page and marks the
  * progress on the right trigger. Each episode/chapter change cancels the previous one.
+ *
+ * When the extension updates or reloads, the script left in open tabs loses the context and any
+ * call to the extension throws "Extension context invalidated": the `ctx` timers stop on their
+ * own and the floating button leaves the page.
  */
-export function startTracking(adapter: SiteAdapter): void {
+export function startTracking(adapter: SiteAdapter, ctx: ContentScriptContext): void {
 	let currentKey: string | null = null;
 	let lastHref: string | null = null;
 	let generation = 0;
@@ -287,7 +300,7 @@ export function startTracking(adapter: SiteAdapter): void {
 		if (key === currentKey && href === lastHref) return;
 		const hrefChanged = href !== lastHref;
 		lastHref = href;
-		if (hrefChanged) void refreshFab(adapter);
+		if (hrefChanged) void refreshFab(adapter, ctx);
 		if (key === currentKey) {
 			if (!key && hrefChanged) void announceOverview(adapter);
 			return;
@@ -303,12 +316,16 @@ export function startTracking(adapter: SiteAdapter): void {
 		}
 
 		const mine = generation;
-		void handlePage(adapter, () => mine === generation).then((stop) => {
+		void handlePage(adapter, ctx, () => ctx.isValid && mine === generation).then((stop) => {
 			if (mine === generation) cancel = stop;
 			else stop?.();
 		});
 	};
 
+	ctx.onInvalidated(() => {
+		cancel?.();
+		removeDock();
+	});
 	tick();
-	setInterval(tick, URL_POLL_MS);
+	ctx.setInterval(tick, URL_POLL_MS);
 }
