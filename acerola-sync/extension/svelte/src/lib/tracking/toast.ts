@@ -300,6 +300,13 @@ export async function showToast(options: ToastOptions): Promise<HTMLElement> {
 	return toast;
 }
 
+/** Takes the button and the notices off the page (extension updated or reloaded). */
+export function removeDock(): void {
+	host?.remove();
+	host = null;
+	dock = null;
+}
+
 /** Closes the notice with this id, if it is on screen. Returns whether there was one. */
 export function dismissToast(id: string): boolean {
 	const toast = dock?.querySelector<HTMLElement>(`.toast[data-id="${CSS.escape(id)}"]`);

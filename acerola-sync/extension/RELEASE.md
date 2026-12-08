@@ -19,6 +19,14 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.9 · 7 dez 2026
+
+Sem erro nas abas que ficaram abertas quando a extensão atualizou.
+
+### Correções
+
+- **Abas abertas na atualização:** o Crunchyroll, o Netflix, o MangaDex e os outros sites deixam de acumular o erro "Extension context invalidated" depois que a extensão atualiza ou recarrega, e o botão da Acerola some da página até ela ser recarregada.
+
 ## 1.8.8 · 7 dez 2026
 
 Ícone da extensão maior na barra do navegador.

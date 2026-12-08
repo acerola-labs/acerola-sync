@@ -4,7 +4,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 
 export default defineContentScript({
 	matches: ['*://*.netflix.com/*'],
-	main() {
-		startTracking(netflix);
+	main(ctx) {
+		startTracking(netflix, ctx);
 	}
 });
