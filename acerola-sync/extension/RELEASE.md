@@ -19,6 +19,14 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.8 · 7 dez 2026
+
+Ícone da extensão maior na barra do navegador.
+
+### Correções
+
+- **Ícone da barra:** a acerola ocupa o ícone inteiro, sem a margem vazia que a deixava menor que os ícones das outras extensões.
+
 ## 1.8.7 · 29 nov 2026
 
 Página do projeto com a capa do próprio repositório, sem mudança para quem usa.
