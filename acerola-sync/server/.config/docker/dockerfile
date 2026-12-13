@@ -7,7 +7,7 @@
 # ghcr.io/acerola-labs/acerola-sync-server by .github/workflows/server-release.yml on every `server/vX.Y.Z`
 # tag; the deploy lives in acerola-labs/acerola-gitops (Argo CD on k3s).
 
-FROM rust:1.98.1-bookworm@sha256:93ce27a88655056a51dbdd8f5f2d7ddc071c7b0070fb288a37b5a285fc83971e AS chef
+FROM rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS chef
 RUN cargo install cargo-chef --locked --version 0.1.78
 WORKDIR /repo/server
 
