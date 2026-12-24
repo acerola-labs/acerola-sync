@@ -1,6 +1,6 @@
 [tools]
 node = "25.9.0"
-rust = "1.100"
+rust = "1.98"
 
 # `mise run build` sobe os dois; `build:server` / `build:extension` sobem só um.
 [tasks."build:server"]
