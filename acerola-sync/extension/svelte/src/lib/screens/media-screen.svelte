@@ -283,9 +283,9 @@
 				{/if}
 				<div class="flex min-w-0 flex-wrap gap-1.5 pb-1">
 					{#each chips as chip (chip)}
-						<span class="rounded-full bg-surface px-2.5 py-1 text-[11px] font-bold"
-							>{chip}</span
-						>
+						<span class="rounded-full bg-surface px-2.5 py-1 text-[11px] font-bold">
+							{chip}
+						</span>
 					{/each}
 				</div>
 			</div>
@@ -548,9 +548,12 @@
 										? formatLabel(relation.format)
 										: mediaTypeLabel(relation.mediaType)}
 								</span>
-								<span class="line-clamp-2 text-sm font-black" title={relation.title}
-									>{relation.title}</span
+								<span
+									class="line-clamp-2 text-sm font-black"
+									title={relation.title}
 								>
+									{relation.title}
+								</span>
 							</span>
 						</button>
 					{/each}

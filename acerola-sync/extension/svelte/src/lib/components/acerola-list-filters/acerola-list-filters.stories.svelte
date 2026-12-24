@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/svelte-vite';
 	import AcerolaListFilters, { EMPTY_FILTERS } from './acerola-list-filters.svelte';
 
 	const { Story } = defineMeta({

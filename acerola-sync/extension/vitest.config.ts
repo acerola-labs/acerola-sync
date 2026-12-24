@@ -13,7 +13,6 @@ const dirname =
 export default defineConfig({
 	plugins: [
 		svelte({
-			hot: false,
 			compilerOptions: {
 				dev: true
 			}

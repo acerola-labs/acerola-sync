@@ -44,8 +44,10 @@
 		{#if typeof data.value === 'number'}
 			<span
 				class="text-3xl leading-none font-black tracking-tight tabular-nums"
-				use:countUp={data.value}>{data.value}</span
+				use:countUp={data.value}
 			>
+				{data.value}
+			</span>
 		{:else}
 			<span class="text-2xl leading-none font-black tracking-tight">{data.value}</span>
 		{/if}

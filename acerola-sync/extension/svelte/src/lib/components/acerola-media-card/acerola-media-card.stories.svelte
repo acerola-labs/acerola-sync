@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/svelte-vite';
 	import { makeEntry, makeMedia } from '../../../../tests/fixtures/media';
 	import AcerolaMediaCard from './acerola-media-card.svelte';
 
