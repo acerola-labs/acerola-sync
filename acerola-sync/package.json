@@ -21,5 +21,20 @@
     "test:release": "node --test ../scripts/release/bump.test.mjs",
     "test:design": "node --test ../scripts/design/check-design.test.mjs",
     "lint:i18n": "node ../scripts/i18n/check-i18n.mjs"
+  },
+  "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "^11.0.8",
+      "typed-rest-client": {
+        "qs": "^6.16.1"
+      }
+    },
+    "linkedom": {
+      "htmlparser2": "^12.0.0"
+    },
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }

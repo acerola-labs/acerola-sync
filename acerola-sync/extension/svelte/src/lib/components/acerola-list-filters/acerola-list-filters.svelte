@@ -115,9 +115,9 @@
 {/snippet}
 
 {#snippet group(title: string)}
-	<span class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase"
-		>{title}</span
-	>
+	<span class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+		{title}
+	</span>
 {/snippet}
 
 <div class={cn('flex flex-col gap-3', ui?.class)}>
