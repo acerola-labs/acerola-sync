@@ -61,13 +61,11 @@
 	const countOf = (type: MediaType, which: EntryStatus) =>
 		counts.find((item) => item.mediaType === type && item.status === which)?.count ?? 0;
 	const tabs = $derived(
-		STATUS_ORDER.filter((which) => which !== 'REPEATING' || countOf(mediaType, which) > 0).map(
-			(which) => ({
-				id: which,
-				label: statusLabel(which, mediaType),
-				count: countOf(mediaType, which)
-			})
-		)
+		STATUS_ORDER.map((which) => ({
+			id: which,
+			label: statusLabel(which, mediaType),
+			count: countOf(mediaType, which)
+		}))
 	);
 	// With a filter or another sort, the first item is not "what you were watching": no highlight.
 	const filtering = $derived(

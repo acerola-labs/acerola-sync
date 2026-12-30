@@ -1195,6 +1195,10 @@
 				"other": "Other"
 			}
 		},
+		"tabs": {
+			"previous": "Show previous tabs",
+			"next": "Show next tabs"
+		},
 		"status": {
 			"watching": "Watching",
 			"reading": "Reading",

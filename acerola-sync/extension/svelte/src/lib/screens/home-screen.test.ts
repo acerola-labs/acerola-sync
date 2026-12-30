@@ -73,6 +73,22 @@ describe('HomeScreen', () => {
 		);
 	});
 
+	it('"revendo" aparece mesmo sem nada nele, e abre a lista', async () => {
+		const user = userEvent.setup();
+		render(HomeScreen);
+		await screen.findByText('Dandadan');
+
+		const rewatching = screen.getByRole('tab', { name: /Rewatching|Revendo/ });
+		expect(rewatching).toHaveTextContent('0');
+		await user.click(rewatching);
+		expect(api.entries).toHaveBeenLastCalledWith(
+			expect.objectContaining({ mediaType: 'ANIME', status: 'REPEATING', offset: 0 })
+		);
+
+		await user.click(screen.getByRole('tab', { name: /^Manga|^Mangá/ }));
+		expect(screen.getByRole('tab', { name: /Rereading|Relendo/ })).toBeInTheDocument();
+	});
+
 	it('filtro vai para o server na lista e na contagem, e tira o destaque', async () => {
 		const user = userEvent.setup();
 		render(HomeScreen);
