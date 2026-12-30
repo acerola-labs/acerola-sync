@@ -68,7 +68,7 @@ async function mockServer(page: Pick<Page, 'route'> | BrowserContext) {
 	await page.route(`${SERVER}/**`, async (route) => {
 		const url = new URL(route.request().url());
 		if (url.pathname === '/entries/counts') {
-			// Anime has "Rewatching" (one extra tab); manga does not: the strip changes size on switch.
+			// Manga has fewer counts and other names: the strip changes size on switch.
 			return route.fulfill({
 				json: [
 					{ mediaType: 'ANIME', status: 'CURRENT', count: 5 },
@@ -189,7 +189,7 @@ test('fichas e Anime/Mangá acompanham a troca de tipo, a rolagem e o texto', as
 	await expectAligned(types, true);
 	await page.screenshot({ path: `${SHOTS}/01-anime.png` });
 
-	// Anime → Manga: "Watching" becomes "Reading" on the same active chip and one tab goes away.
+	// Anime → Manga: "Watching" becomes "Reading" on the same active chip.
 	await types.getByRole('tab', { name: /Mang/ }).click();
 	await expect(page.getByText('Chainsaw Man').first()).toBeVisible();
 	await expectAligned(statuses);
@@ -213,6 +213,76 @@ test('fichas e Anime/Mangá acompanham a troca de tipo, a rolagem e o texto', as
 	const list = await statuses.boundingBox();
 	expect(list!.x).toBeGreaterThanOrEqual(frame!.x);
 	expect(list!.x + list!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 0.5);
+});
+
+test('fichas de status rolam com a roda do mouse e com as setas', async ({
+	context,
+	page,
+	extensionId
+}) => {
+	await signIn(context);
+	await mockServer(page);
+	await page.goto(`chrome-extension://${extensionId}/popup.html`);
+	await expect(page.getByText('Sousou no Frieren').first()).toBeVisible();
+
+	const statuses = page.getByRole('tablist', { name: /^Status$/ });
+	const frame = statuses.locator('xpath=..');
+	const start = frame.locator('[data-chip-arrow="start"]');
+	const end = frame.locator('[data-chip-arrow="end"]');
+	const scroller = page.locator('[data-scroller]');
+	const left = () => statuses.evaluate((node) => node.scrollLeft);
+	await expect(end).toBeVisible();
+	await expect(start).toHaveCount(0);
+
+	// Plain wheel, no Shift: the strip moves and the screen behind stays put.
+	// Raw mouse position after the entrance settles: `hover()` may scroll the screen by itself.
+	const top = async () => (await statuses.boundingBox())!.y;
+	await expect
+		.poll(async () => {
+			const first = await top();
+			await page.waitForTimeout(120);
+			return Math.abs((await top()) - first);
+		})
+		.toBe(0);
+	const strip = (await statuses.boundingBox())!;
+	await page.mouse.move(strip.x + strip.width / 2, strip.y + strip.height / 2);
+	const screenTop = await scroller.evaluate((node) => node.scrollTop);
+	await page.mouse.wheel(0, 60);
+	await expect.poll(left).toBeGreaterThan(0);
+	await page.waitForTimeout(200);
+	await expect(scroller).toHaveJSProperty('scrollTop', screenTop);
+	await expect(start).toBeVisible();
+	await page.screenshot({ path: `${SHOTS}/10-fichas-setas.png` });
+	await page.mouse.wheel(0, -200);
+	await expect.poll(left).toBe(0);
+
+	// The arrow reaches the end, where "Rewatching" is whole and clickable.
+	await expect(async () => {
+		if (await end.count()) await end.click({ timeout: 500 });
+		await expect(end).toHaveCount(0, { timeout: 700 });
+	}).toPass();
+	const last = statuses.getByRole('tab').last();
+	await expect(last).toHaveText(/Rewatching|Revendo/);
+	const chip = (await last.boundingBox())!;
+	const box = (await frame.boundingBox())!;
+	expect(chip.x + chip.width).toBeLessThanOrEqual(box.x + box.width);
+	await last.click();
+	await expectAligned(statuses);
+
+	// A middle chip picked from the edge never ends up under an arrow.
+	await start.click();
+	const planning = statuses.getByRole('tab').nth(2);
+	await planning.click();
+	await expectAligned(statuses);
+	await expect
+		.poll(async () => {
+			const active = (await planning.boundingBox())!;
+			const boxes = [await start.boundingBox({ timeout: 200 }).catch(() => null)];
+			const right = await end.boundingBox({ timeout: 200 }).catch(() => null);
+			const clearStart = !boxes[0] || active.x >= boxes[0].x + boxes[0].width - 1;
+			return clearStart && (!right || active.x + active.width <= right.x + 1);
+		})
+		.toBe(true);
 });
 
 test('troca de tipo não faz o cabeçalho pular', async ({ context, page, extensionId }) => {

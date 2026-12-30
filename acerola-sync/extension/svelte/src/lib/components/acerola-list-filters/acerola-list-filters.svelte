@@ -42,6 +42,7 @@
 	import { cn } from '$lib/utils/cn.utils';
 	import { formatLabel, mediaStatusLabel } from '$lib/utils/labels.utils';
 	import { revealIn } from '$lib/utils/motion.utils';
+	import { wheelScroll } from '$lib/utils/wheel-scroll.utils';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import SlidersIcon from '@lucide/svelte/icons/sliders-horizontal';
 	import XIcon from '@lucide/svelte/icons/x';
@@ -115,9 +116,9 @@
 {/snippet}
 
 {#snippet group(title: string)}
-	<span class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase"
-		>{title}</span
-	>
+	<span class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
+		{title}
+	</span>
 {/snippet}
 
 <div class={cn('flex flex-col gap-3', ui?.class)}>
@@ -204,7 +205,10 @@
 			{#if data.facets?.years.length}
 				<div class="flex flex-col gap-2">
 					{@render group(m['sync.filters.year']())}
-					<div class="flex [scrollbar-width:none] gap-1.5 overflow-x-auto rounded-full">
+					<div
+						use:wheelScroll
+						class="flex [scrollbar-width:none] gap-1.5 overflow-x-auto rounded-full"
+					>
 						{#each data.facets.years as year (year)}
 							{@render chip(String(year), data.value.year === year, () =>
 								change({ year: data.value.year === year ? null : year })

@@ -73,9 +73,9 @@
 	{/if}
 	{#each data.logs as log (log.id)}
 		<div class="flex items-start gap-2" data-log-line>
-			<span class="flex-none text-muted-foreground"
-				>{timeFormat.format(new Date(log.createdAt))}</span
-			>
+			<span class="flex-none text-muted-foreground">
+				{timeFormat.format(new Date(log.createdAt))}
+			</span>
 			<span class={cn('mt-1.5 size-1.5 flex-none rounded-full', LEVEL_DOT[log.level])}></span>
 			<span class="min-w-0 break-words">{log.message}</span>
 		</div>

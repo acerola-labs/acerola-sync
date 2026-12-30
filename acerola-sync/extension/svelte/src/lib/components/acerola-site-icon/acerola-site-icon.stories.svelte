@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/svelte-vite';
 	import AcerolaSiteIcon from './acerola-site-icon.svelte';
 
 	const { Story } = defineMeta({

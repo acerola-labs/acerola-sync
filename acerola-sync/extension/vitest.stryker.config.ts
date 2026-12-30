@@ -11,7 +11,6 @@ import svg from '@poppanator/sveltekit-svg';
 export default defineConfig({
 	plugins: [
 		svelte({
-			hot: false,
 			compilerOptions: {
 				dev: true
 			}

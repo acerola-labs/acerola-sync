@@ -290,9 +290,9 @@
 							</button>
 						</span>
 					{:else}
-						<span class="text-xs text-muted-foreground"
-							>{m['sync.activity.noTimes']()}</span
-						>
+						<span class="text-xs text-muted-foreground">
+							{m['sync.activity.noTimes']()}
+						</span>
 					{/each}
 				</div>
 				<div class="flex items-center gap-2">
@@ -361,9 +361,9 @@
 											: 'bg-success'}"
 								></span>
 								<span class="flex-1 text-sm font-bold">{runLabel(run)}</span>
-								<span class="text-xs text-muted-foreground"
-									>{formatDateTime(run.startedAt)}</span
-								>
+								<span class="text-xs text-muted-foreground">
+									{formatDateTime(run.startedAt)}
+								</span>
 							</button>
 						</li>
 					{/each}

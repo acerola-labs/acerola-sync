@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/svelte-vite';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';
 	import AcerolaConfirmDialog from './acerola-confirm-dialog.svelte';
 

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/svelte-vite';
 	import HistoryIcon from '@lucide/svelte/icons/activity';
 	import ListIcon from '@lucide/svelte/icons/list';
 	import SearchIcon from '@lucide/svelte/icons/search';

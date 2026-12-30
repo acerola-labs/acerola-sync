@@ -19,6 +19,16 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.10 · 30 dez 2026
+
+As abas rolam com a roda do mouse, e "Revendo" aparece sempre.
+
+### Correções
+
+- **Abas:** rolam para os lados com a roda comum do mouse, sem segurar Shift, e mostram uma seta em cada ponta que tem abas escondidas.
+- **Revendo e Relendo:** a aba aparece sempre na lista, mesmo sem nada nela.
+- **Anos no filtro:** a lista de anos também rola com a roda do mouse.
+
 ## 1.8.9 · 7 dez 2026
 
 Sem erro nas abas que ficaram abertas quando a extensão atualizou.
