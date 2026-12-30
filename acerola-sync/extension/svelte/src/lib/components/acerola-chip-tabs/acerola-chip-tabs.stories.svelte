@@ -14,10 +14,21 @@
 		{ id: 'PLANNING', label: 'Planejado', count: 48 },
 		{ id: 'PAUSED', label: 'Pausado', count: 3 }
 	];
+	const allItems = [
+		...items,
+		{ id: 'DROPPED', label: 'Largado', count: 12 },
+		{ id: 'REPEATING', label: 'Revendo', count: 0 }
+	];
 </script>
 
 <Story name="Default" asChild>
 	<AcerolaChipTabs data={{ items, active: 'CURRENT' }} />
+</Story>
+
+<Story name="Com rolagem" asChild>
+	<div class="w-96">
+		<AcerolaChipTabs data={{ items: allItems, active: 'CURRENT' }} />
+	</div>
 </Story>
 
 <Story name="Pequeno" asChild>

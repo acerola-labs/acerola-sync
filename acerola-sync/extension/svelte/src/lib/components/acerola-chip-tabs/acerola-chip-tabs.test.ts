@@ -69,4 +69,34 @@ describe('AcerolaChipTabs', () => {
 		// Changing the fade class must not wipe the sliding indicator's `relative`.
 		expect(list).toHaveClass('relative');
 	});
+
+	it('seta só do lado que tem fichas escondidas, e o clique rola a faixa', async () => {
+		render(AcerolaChipTabs, { props: { data: { items, active: 'CURRENT' } } });
+		const list = screen.getByRole('tablist');
+		const arrow = (side: string) =>
+			document.querySelector<HTMLElement>(`[data-chip-arrow="${side}"]`);
+		expect(arrow('start')).toBeNull();
+		expect(arrow('end')).toBeNull();
+
+		const scrollBy = vi.fn();
+		Object.defineProperties(list, {
+			scrollWidth: { configurable: true, value: 400 },
+			clientWidth: { configurable: true, value: 200 },
+			scrollLeft: { configurable: true, writable: true, value: 0 },
+			scrollBy: { configurable: true, value: scrollBy }
+		});
+		list.dispatchEvent(new Event('scroll'));
+		await vi.waitFor(() => expect(arrow('end')).toBeInTheDocument());
+		expect(arrow('start')).toBeNull();
+		expect(arrow('end')).toHaveAccessibleName();
+		arrow('end')!.click();
+		expect(scrollBy).toHaveBeenLastCalledWith({ left: 140, behavior: 'smooth' });
+
+		list.scrollLeft = 200;
+		list.dispatchEvent(new Event('scroll'));
+		await vi.waitFor(() => expect(arrow('start')).toBeInTheDocument());
+		expect(arrow('end')).toBeNull();
+		arrow('start')!.click();
+		expect(scrollBy).toHaveBeenLastCalledWith({ left: -140, behavior: 'smooth' });
+	});
 });

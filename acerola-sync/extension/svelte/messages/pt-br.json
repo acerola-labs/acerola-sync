@@ -1195,6 +1195,10 @@
 				"other": "Outra"
 			}
 		},
+		"tabs": {
+			"previous": "Ver abas anteriores",
+			"next": "Ver próximas abas"
+		},
 		"status": {
 			"watching": "Assistindo",
 			"reading": "Lendo",
