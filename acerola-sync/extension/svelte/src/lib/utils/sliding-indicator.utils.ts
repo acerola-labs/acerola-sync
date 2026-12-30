@@ -117,7 +117,7 @@ export const slidingIndicator: Action<HTMLElement, SlidingIndicatorOptions> = (n
 	observeItems();
 
 	const mutationObserver = new MutationObserver((mutations) => {
-		// An item entering or leaving (e.g. the "Rewatching" tab only shows with a count) also
+		// An item entering or leaving (e.g. tabs that depend on the data) also
 		// moves the others; text changing inside an item changes its width.
 		if (mutations.some((mutation) => mutation.type === 'childList')) observeItems();
 		snap(mutations.some((mutation) => mutation.type === 'attributes'));
