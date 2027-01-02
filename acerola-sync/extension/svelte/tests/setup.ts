@@ -7,6 +7,15 @@ if (typeof window !== 'undefined') {
 	window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 	window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 	window.HTMLElement.prototype.scrollIntoView = vi.fn();
+	// jsdom has no layout, so `offsetParent` is always null. GSAP reads that as "not displayed" and,
+	// when a tween with a transform starts, takes the element out of the page to measure it: a
+	// focused field inside loses focus and the rest of what a test types is lost.
+	Object.defineProperty(window.HTMLElement.prototype, 'offsetParent', {
+		configurable: true,
+		get(this: HTMLElement) {
+			return this.parentElement;
+		}
+	});
 	// @ts-ignore: Simple mock for tests that resolves hasPointerCapture
 	window.PointerEvent = class PointerEvent extends Event {};
 
