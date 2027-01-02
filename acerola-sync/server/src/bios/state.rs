@@ -4,7 +4,7 @@ use sqlx::PgPool;
 use tokio::sync::Mutex;
 
 use crate::{
-    core::workers::scheduler_state::SchedulerState,
+    core::workers::scheduler::SchedulerState,
     data::models::user::User,
     infra::{anilist::AnilistClient, crypto, error::CryptoError},
 };

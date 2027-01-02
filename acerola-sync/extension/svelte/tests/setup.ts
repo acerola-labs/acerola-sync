@@ -7,36 +7,21 @@ if (typeof window !== 'undefined') {
 	window.HTMLElement.prototype.hasPointerCapture = vi.fn();
 	window.HTMLElement.prototype.releasePointerCapture = vi.fn();
 	window.HTMLElement.prototype.scrollIntoView = vi.fn();
-	// jsdom already exposes `Element.prototype.animate` (it is not `undefined`), but it returns
-	// something incomplete, so the obvious guard `if (!Element.prototype.animate)` never catches
-	// this case (it cannot be used here). A plain function, NOT `vi.fn()`, for the same reason as
-	// `matchMedia` below: `vi.resetAllMocks()` in the `beforeEach` of several files would wipe a
-	// spy's implementation. `@formkit/auto-animate` treats the return as a real `Animation`
-	// (which extends `EventTarget`) and registers `finish` listeners on it: without this, it
-	// breaks asynchronously (outside the test body) as soon as a list with `use:autoAnimate`
-	// gains/loses an item.
-	Element.prototype.animate = function animate() {
-		return {
-			finished: Promise.resolve(),
-			cancel: vi.fn(),
-			finish: vi.fn(),
-			pause: vi.fn(),
-			play: vi.fn(),
-			reverse: vi.fn(),
-			onfinish: null,
-			oncancel: null,
-			addEventListener: vi.fn(),
-			removeEventListener: vi.fn(),
-			dispatchEvent: vi.fn()
-		} as unknown as Animation;
-	};
+	// jsdom has no layout, so `offsetParent` is always null. GSAP reads that as "not displayed" and,
+	// when a tween with a transform starts, takes the element out of the page to measure it: a
+	// focused field inside loses focus and the rest of what a test types is lost.
+	Object.defineProperty(window.HTMLElement.prototype, 'offsetParent', {
+		configurable: true,
+		get(this: HTMLElement) {
+			return this.parentElement;
+		}
+	});
 	// @ts-ignore: Simple mock for tests that resolves hasPointerCapture
 	window.PointerEvent = class PointerEvent extends Event {};
 
 	// jsdom does not implement ResizeObserver/IntersectionObserver, used by actions like
-	// `slidingIndicator` and `AcerolaSectionNav` (scroll-spy). Guarded with `if (!X)` (unlike
-	// `animate` above, these two really do not exist in jsdom by default), so as not to step on
-	// stubs a specific test already registers to drive the callbacks by hand (e.g.
+	// `slidingIndicator` and `AcerolaSectionNav` (scroll-spy). Guarded with `if (!X)` so as not
+	// to step on stubs a specific test already registers to drive the callbacks by hand (e.g.
 	// `comic-page.test.ts`).
 	if (!window.ResizeObserver) {
 		window.ResizeObserver = class ResizeObserver {
@@ -68,8 +53,8 @@ if (typeof window !== 'undefined') {
 	// matchMedia mock: a plain function, NOT `vi.fn()`: several test files call
 	// `vi.resetAllMocks()` in their own `beforeEach`, which would wipe a spy's implementation
 	// and return `undefined` from `window.matchMedia(...)` for the rest of that file, breaking
-	// any code that reads `.matches` on the result (e.g. `@formkit/auto-animate` checking
-	// `prefers-reduced-motion` on mount). No test asserts on this global mock today
+	// any code that reads `.matches` on the result (e.g. `motion.util.ts` checking
+	// `prefers-reduced-motion`). No test asserts on this global mock today
 	// (`is-mobile.test.ts` registers its own, isolated, when it needs to spy on calls).
 	Object.defineProperty(window, 'matchMedia', {
 		writable: true,

@@ -162,3 +162,58 @@ impl IntoResponse for AppError {
         (status, Json(ErrorBody { error_type, message })).into_response()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn answer(error: AppError) -> (u16, serde_json::Value) {
+        let response = error.into_response();
+        let status = response.status().as_u16();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, serde_json::from_slice(&bytes).unwrap())
+    }
+
+    #[tokio::test]
+    async fn test_each_error_has_its_status_and_type() {
+        let http = |status| AnilistError::Http { status, message: "x".into() };
+        for (error, status, error_type) in [
+            (AppError::Unauthorized, 401, "unauthorized"),
+            (AppError::Forbidden("x".into()), 403, "forbidden"),
+            (AppError::NotFound("x".into()), 404, "not_found"),
+            (DbError::NotFound.into(), 404, "not_found"),
+            (AppError::BadRequest("x".into()), 400, "bad_request"),
+            (AppError::Conflict("x".into()), 409, "conflict"),
+            (AnilistError::Unauthorized.into(), 401, "anilist_unauthorized"),
+            (AnilistError::RateLimited { retry_after_secs: 5 }.into(), 503, "anilist_rate_limited"),
+            (http(503).into(), 502, "anilist_error"),
+            (DbError::Timeout.into(), 500, "internal"),
+            (CryptoError::Decrypt.into(), 500, "internal"),
+        ] {
+            let (got, body) = answer(error).await;
+            assert_eq!((got, body["errorType"].as_str()), (status, Some(error_type)));
+        }
+    }
+
+    #[tokio::test]
+    async fn test_internal_detail_never_leaves_the_server() {
+        let sql = sqlx::Error::Protocol("SELECT secret FROM users".into());
+        let (status, body) = answer(DbError::Internal(sql).into()).await;
+        assert_eq!(status, 500);
+        assert_eq!(body["message"], "Internal server error.");
+
+        let (_, body) = answer(AppError::BadRequest("name is required.".into())).await;
+        assert_eq!(body["message"], "name is required.");
+    }
+
+    #[test]
+    fn test_only_outside_failures_are_transient() {
+        let http = |status| AnilistError::Http { status, message: String::new() };
+        assert!(AnilistError::RateLimited { retry_after_secs: 1 }.is_transient());
+        assert!(http(500).is_transient());
+        assert!(!http(404).is_transient());
+        assert!(!AnilistError::Unauthorized.is_transient());
+        assert!(!AnilistError::GraphQl(String::new()).is_transient());
+        assert!(!AnilistError::Decode(String::new()).is_transient());
+    }
+}

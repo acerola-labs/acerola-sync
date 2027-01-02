@@ -7,31 +7,7 @@ use anyhow::Result;
 use axum::http::Method;
 use serde_json::json;
 use support::*;
-use wiremock::{
-    matchers::{body_string_contains, method},
-    Mock, MockServer, ResponseTemplate,
-};
-
-async fn mock_graphql(server: &MockServer, needle: &str, response: ResponseTemplate) {
-    Mock::given(method("POST"))
-        .and(body_string_contains(needle))
-        .respond_with(response)
-        .mount(server)
-        .await;
-}
-
-async fn login(app: &axum::Router) -> String {
-    let (status, body) = call(
-        app,
-        Method::POST,
-        "/auth/login",
-        None,
-        Some(json!({ "accessToken": "anilist-token", "device": "test" })),
-    )
-    .await;
-    assert_eq!(status, 200, "{body}");
-    body["sessionToken"].as_str().unwrap().to_string()
-}
+use wiremock::{MockServer, ResponseTemplate};
 
 #[tokio::test]
 async fn test_login_mirrors_the_whole_list() -> Result<()> {

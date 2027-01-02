@@ -56,13 +56,13 @@ Antes de mexer, carregue a skill certa e siga-a:
 - Nada de request desnecessário ao AniList: tela lê do espelho (Postgres); query leve na
   lista/busca; detalhe só uma vez por obra.
 - Nada de consulta periódica ao Postgres: o worker decide em memória
-  (`core/workers/scheduler_state.rs`) e só vai ao banco quando um sync vence ou há pendência.
+  (`core/workers/scheduler/state.rs`) e só vai ao banco quando um sync vence ou há pendência.
   Quem muda agenda, intervalo, início de sync ou pendência atualiza o `state.scheduler`.
 - Datas guardadas em UTC; a tela mostra no horário de Brasília.
 - Cores do tema em `theme/colors/catppuccin.css`, cópia exata do acerola-reader (só claro/escuro);
   raio e sombra em `theme/tokens.css`. Fora do Tailwind (aviso em shadow DOM no site), injete o
   `catppuccin.css` e use `var(--success)` etc., como em `lib/tracking/toast.ts`.
-- Animação com as actions de `lib/utils/motion.utils.ts` (GSAP): `staggerIn`, `revealIn`,
+- Animação com as actions de `lib/utils/motion.util.ts` (GSAP): `staggerIn`, `revealIn`,
   `countUp`, `pop`, `spinWhile`.
 - Componente que mede tamanho ou posição (indicador, rolagem, fade) precisa de um caso em
   `extension/tests/e2e/visual.spec.ts`: o jsdom dos unitários não mede layout.
@@ -82,8 +82,14 @@ Antes de mexer, carregue a skill certa e siga-a:
   deploy é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s).
 - **Pastas**: os apps moram em `acerola-sync/extension/` e `acerola-sync/server/`; o local de
   commit do server é `backend`, não `server`, para manter o histórico.
-- **Extensão sem rotas**: telas em `lib/screens/` (o WXT não tem router) e import por `$lib/*`
-  em vez de `#lib/*`.
+- **Páginas sem roteador**: cada tela é uma pasta em `svelte/src/routes/<tela>/`, como no
+  acerola-reader, mas o arquivo é `page.svelte` (e `layout.svelte` na raiz), sem o `+`: o WXT não
+  tem o roteador do SvelteKit, e quem troca de tela é o `layout.svelte`. Teste em
+  `__tests__/<tela>-page.test.ts`; componente só daquela tela em `components/acerola-<tela>-<nome>`,
+  com `.svelte` + `.test.ts` + `.stories.svelte`. Import por `$lib/*` em vez de `#lib/*`.
+- **Pasta no lugar de prefixo**: dois ou mais arquivos irmãos sobre o mesmo assunto viram uma pasta
+  com o nome do assunto. Em Rust o arquivo perde o prefixo e o `mod.rs` só declara e reexporta;
+  componente mantém o nome inteiro.
 - **Migrations** (`server/src/infra/db/migrations/`) ficam com os comentários em português: mudar o
   arquivo muda o checksum e o sqlx recusa o banco que já aplicou a versão antiga.
 - **`catppuccin.css`** fica com o comentário original: é cópia exata do acerola-reader.

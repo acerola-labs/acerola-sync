@@ -14,7 +14,10 @@ use axum::{
 use serde_json::{json, Value};
 use sqlx::{postgres::PgPoolOptions, Connection, PgConnection, PgPool};
 use tower::ServiceExt;
-use wiremock::MockServer;
+use wiremock::{
+    matchers::{body_string_contains, method},
+    Mock, MockServer, ResponseTemplate,
+};
 
 pub const ENCRYPTION_KEY: [u8; 32] = [42u8; 32];
 pub const VIEWER_ID: i64 = 5001;
@@ -74,10 +77,13 @@ impl TestDb {
     }
 }
 
+/// Tests start in parallel and the clock can repeat: the counter keeps the database name unique.
 fn rand_suffix() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    format!("{}_{}", std::process::id(), nanos)
+    format!("{}_{}_{}", std::process::id(), nanos, NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
 fn replace_database(url: &str, name: &str) -> String {
@@ -179,4 +185,26 @@ pub async fn wait_sync_idle(app: &Router, token: &str) {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
     panic!("sync never finished");
+}
+
+/// Answers every AniList request whose body contains `needle`.
+pub async fn mock_graphql(server: &MockServer, needle: &str, response: ResponseTemplate) {
+    Mock::given(method("POST"))
+        .and(body_string_contains(needle))
+        .respond_with(response)
+        .mount(server)
+        .await;
+}
+
+pub async fn login(app: &Router) -> String {
+    let (status, body) = call(
+        app,
+        Method::POST,
+        "/auth/login",
+        None,
+        Some(json!({ "accessToken": "anilist-token", "device": "test" })),
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    body["sessionToken"].as_str().unwrap().to_string()
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Separator as SeparatorPrimitive } from 'bits-ui';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 
 	let {
 		ref = $bindable(null),

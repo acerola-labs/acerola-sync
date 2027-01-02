@@ -276,3 +276,107 @@ fn join_errors(errors: &[GraphQlError]) -> String {
 fn truncate(text: &str, max: usize) -> String {
     text.chars().take(max).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use wiremock::{
+        matchers::{body_string_contains, method},
+        Mock, MockServer, ResponseTemplate,
+    };
+
+    use super::*;
+
+    async fn answering(response: ResponseTemplate) -> (MockServer, AnilistClient) {
+        let server = MockServer::start().await;
+        Mock::given(method("POST")).respond_with(response).mount(&server).await;
+        let client = AnilistClient::with_spacing(server.uri(), Duration::ZERO);
+        (server, client)
+    }
+
+    async fn viewer_error(response: ResponseTemplate) -> AnilistError {
+        let (_server, client) = answering(response).await;
+        client.viewer("token").await.unwrap_err()
+    }
+
+    fn entry(id: i64) -> Value {
+        json!({
+            "id": id, "status": "CURRENT", "progress": 1,
+            "media": { "id": id, "type": "ANIME", "title": {} }
+        })
+    }
+
+    #[tokio::test]
+    async fn test_rate_limit_tells_the_wait_and_holds_the_next_call() {
+        let (_server, client) =
+            answering(ResponseTemplate::new(429).insert_header("Retry-After", "1")).await;
+        let error = client.viewer("token").await.unwrap_err();
+        assert!(matches!(error, AnilistError::RateLimited { retry_after_secs: 1 }));
+
+        let start = Instant::now();
+        let _ = client.viewer("token").await;
+        assert!(start.elapsed() >= Duration::from_millis(900));
+        assert_eq!(client.requests_made(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_rate_limit_without_header_waits_a_minute() {
+        let error = viewer_error(ResponseTemplate::new(429)).await;
+        assert!(matches!(error, AnilistError::RateLimited { retry_after_secs: 60 }));
+    }
+
+    #[tokio::test]
+    async fn test_rejected_token_in_every_shape_anilist_uses() {
+        let invalid = json!({ "errors": [{ "message": "Invalid token", "status": 400 }] });
+        let by_status = json!({ "data": null, "errors": [{ "message": "x", "status": 401 }] });
+        for response in [
+            ResponseTemplate::new(401),
+            ResponseTemplate::new(400).set_body_json(invalid),
+            ResponseTemplate::new(200).set_body_json(by_status),
+        ] {
+            assert!(matches!(viewer_error(response).await, AnilistError::Unauthorized));
+        }
+    }
+
+    #[tokio::test]
+    async fn test_server_failure_is_transient_and_a_refused_query_is_not() {
+        let html = viewer_error(ResponseTemplate::new(503).set_body_string("<html>")).await;
+        assert!(matches!(&html, AnilistError::Http { status: 503, .. }) && html.is_transient());
+
+        let body = json!({ "data": null, "errors": [{ "message": "down" }] });
+        let graphql = viewer_error(ResponseTemplate::new(500).set_body_json(body)).await;
+        assert!(matches!(&graphql, AnilistError::Http { status: 500, .. }));
+        assert!(graphql.is_transient());
+
+        let body = json!({ "data": null, "errors": [{ "message": "a" }, { "message": "b" }] });
+        let refused = viewer_error(ResponseTemplate::new(400).set_body_json(body)).await;
+        assert!(matches!(&refused, AnilistError::GraphQl(message) if message == "a; b"));
+        assert!(!refused.is_transient());
+    }
+
+    #[tokio::test]
+    async fn test_unexpected_success_body_is_a_decode_error() {
+        let error = viewer_error(ResponseTemplate::new(200).set_body_string("not json")).await;
+        assert!(matches!(error, AnilistError::Decode(_)));
+    }
+
+    #[tokio::test]
+    async fn test_list_joins_the_chunks_without_repeating_a_media() {
+        let server = MockServer::start().await;
+        let chunk = |more: bool, ids: &[i64]| {
+            let entries: Vec<Value> = ids.iter().map(|id| entry(*id)).collect();
+            ResponseTemplate::new(200).set_body_json(json!({ "data": { "MediaListCollection": {
+                "hasNextChunk": more, "lists": [{ "entries": entries }]
+            } } }))
+        };
+        for (number, response) in [(1, chunk(true, &[3, 1])), (2, chunk(false, &[2, 3]))] {
+            Mock::given(body_string_contains(format!("\"chunk\":{number}")))
+                .respond_with(response)
+                .expect(1)
+                .mount(&server)
+                .await;
+        }
+        let client = AnilistClient::with_spacing(server.uri(), Duration::ZERO);
+        let list = client.media_list("token", 1, "ANIME").await.unwrap();
+        assert_eq!(list.iter().map(|entry| entry.media.id).collect::<Vec<_>>(), [1, 2, 3]);
+    }
+}

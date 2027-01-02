@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Command as CommandPrimitive } from 'bits-ui';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import * as InputGroup from '$lib/components/ui/input-group/index';
 	import SearchIcon from '@lucide/svelte/icons/search';
 

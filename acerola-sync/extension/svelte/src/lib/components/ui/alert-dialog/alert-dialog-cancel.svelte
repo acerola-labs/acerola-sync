@@ -5,7 +5,7 @@
 		type ButtonVariant,
 		type ButtonSize
 	} from '$lib/components/ui/button/index';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 
 	let {
 		ref = $bindable(null),

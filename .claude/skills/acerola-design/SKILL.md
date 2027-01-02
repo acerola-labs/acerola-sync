@@ -145,7 +145,7 @@ toda ação em até 100ms (toast, `pop`, troca de estado).
 ## 8. Movimento (GSAP)
 
 - Entrada com GSAP, nunca CSS solto: em Svelte, as actions `staggerIn`, `revealIn`, `countUp`,
-  `pop` e `spinWhile` (`lib/utils/motion.utils.ts`).
+  `pop` e `spinWhile` (`lib/utils/motion.util.ts`).
 - Curva da marca `--ease-brand` (`cubic-bezier(.32,.72,0,1)`); duração de interface 200–420ms.
 - Loop infinito (fita, carimbo, mascote respirando) só em tela de marca: hero, splash, vazio, erro.
 - Tudo dentro de `gsap.matchMedia()` com `(prefers-reduced-motion: no-preference)` e `revert()` ao

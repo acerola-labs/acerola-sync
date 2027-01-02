@@ -21,8 +21,8 @@
 <script lang="ts">
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import { cn } from '$lib/utils/cn.utils';
-	import { pop } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { pop } from '$lib/utils/motion.util';
 
 	let { data, events, ui }: AcerolaProgressStepperProps = $props();
 

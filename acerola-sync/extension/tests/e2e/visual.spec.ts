@@ -213,6 +213,13 @@ test('fichas e Anime/Mangá acompanham a troca de tipo, a rolagem e o texto', as
 	const list = await statuses.boundingBox();
 	expect(list!.x).toBeGreaterThanOrEqual(frame!.x);
 	expect(list!.x + list!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 0.5);
+
+	// The releases screen uses the same two words.
+	await page.getByRole('button', { name: /^(Semana|Week)$/ }).click();
+	const releaseTypes = page.getByRole('tablist', { name: /Tipo|Type/ });
+	await expectAligned(releaseTypes, true);
+	await releaseTypes.getByRole('tab', { name: /Mang/ }).click();
+	await expectAligned(releaseTypes, true);
 });
 
 test('fichas de status rolam com a roda do mouse e com as setas', async ({
@@ -297,12 +304,17 @@ test('troca de tipo não faz o cabeçalho pular', async ({ context, page, extens
 		tabs: (await statuses.boundingBox())!,
 		search: (await search.boundingBox())!
 	});
-	// Waits for the screen entrance (GSAP) to settle before measuring.
+	// Waits for the screen entrance (GSAP) to settle before measuring. One equal pair is not enough:
+	// it also happens before the animation starts.
 	await expect
 		.poll(async () => {
 			const first = await layout();
-			await page.waitForTimeout(120);
-			return Math.abs((await layout()).tabs.y - first.tabs.y);
+			let moved = 0;
+			for (let sample = 0; sample < 5; sample++) {
+				await page.waitForTimeout(120);
+				moved = Math.max(moved, Math.abs((await layout()).tabs.y - first.tabs.y));
+			}
+			return moved;
 		})
 		.toBe(0);
 	const before = await layout();

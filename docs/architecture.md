@@ -37,8 +37,8 @@ Rust + axum + sqlx, nas mesmas camadas do acerola-reader:
 |---|---|
 | `bios` | env, pool do Postgres, `AppState`, rotas, CORS |
 | `cmd` | handlers (`features`) e payloads (`events`) de cada rota |
-| `core/services` | auth, entries (regras de edição), sync (espelho), schedule, search, tracking |
-| `core/workers` | `scheduler`: a cada 30 s confere a agenda e a cada 5 min as pendências, lendo só o `scheduler_state` (memória); vai ao banco só quando um sync vence ou há pendência |
+| `core/services` | auth, custom_sites (validação do site personalizado), entries (regras de edição), sync (espelho), schedule, search, tracking |
+| `core/workers` | `scheduler`: a cada 30 s confere a agenda e a cada 5 min as pendências, lendo só o `scheduler/state.rs` (memória); vai ao banco só quando um sync vence ou há pendência |
 | `data` | models e repositories (SQL explícito) |
 | `infra` | cliente do AniList, crypto, migrations, erros |
 
@@ -77,7 +77,7 @@ Um sync por vez (`sync_lock`). O `POST /sync` responde **202** na hora e roda em
 - `sync_settings.schedule_times` é uma lista de horários `TIME` em UTC. A tela converte de/para o horário de Brasília.
 - Cada horário roda uma vez (`last_scheduled_slot`). Se o server ficou fora no horário, roda uma vez ao voltar, não uma por horário perdido.
 - Salvar a agenda não dispara sync na hora: o horário que já passou hoje conta como atendido.
-- **O worker decide em memória** (`core/workers/scheduler_state.rs`): por usuário, horários, último horário atendido, intervalo do automático, início do último sync e se há entrada pendente. Carrega tudo do banco no boot e no login, e quem muda um desses fatos atualiza o `state.scheduler` (rotas de agenda e intervalo, `prepare` do sync, `save` e `push_pending` das entradas). Antes, o tick de 30 s fazia duas ou três consultas e um Postgres cobrado por tempo ligado (Neon) nunca dormia. Vale para uma instância só: com duas réplicas cada uma teria o seu mapa (as escritas continuam no banco, então o pior caso é um sync repetido, que o `sync_lock` e o `Conflict` absorvem).
+- **O worker decide em memória** (`core/workers/scheduler/state.rs`): por usuário, horários, último horário atendido, intervalo do automático, início do último sync e se há entrada pendente. Carrega tudo do banco no boot e no login, e quem muda um desses fatos atualiza o `state.scheduler` (rotas de agenda e intervalo, `prepare` do sync, `save` e `push_pending` das entradas). Antes, o tick de 30 s fazia duas ou três consultas e um Postgres cobrado por tempo ligado (Neon) nunca dormia. Vale para uma instância só: com duas réplicas cada uma teria o seu mapa (as escritas continuam no banco, então o pior caso é um sync repetido, que o `sync_lock` e o `Conflict` absorvem).
 
 ### 3.4 Semana (temporada e dias)
 
@@ -167,13 +167,13 @@ WXT + Svelte 5, com os componentes e temas do acerola-reader.
 
 ### 4.1 Interface
 
-A mesma interface roda em dois modos (`lib/screens/app-shell.svelte`):
+A mesma interface roda em dois modos (`routes/layout.svelte`):
 - **Popup** (440×600): barra em pílula flutuando embaixo.
 - **Página cheia** (`app.html`, botão "Abrir em aba"): barra em pílula no topo, blocos de números e a obra abrindo num painel à direita.
 
 Telas:
 - **Lista:** as palavras "Anime" e "Mangá" grandes são as abas de tipo. Abas por status com contagem (assistindo, completo, planejado, pausado, largado), como o MALSync. A última obra mexida vira o destaque "Continuar" com o +1 grande. Cards com selos de progresso, atraso e próximo episódio.
-- **Semana:** o que sai em cada dia, no horário de Brasília, de hoje em diante, nos mesmos cards de capa da Lista (`acerola-release-card`, com o horário do episódio como selo e o seletor de dia embaixo). Anime pelo horário do AniList (`next_airing_at`), em "Minha lista" ou na "Temporada" inteira (o server espelha os 150 animes mais populares da temporada uma vez por dia; a tela não gasta request). Mangá, e anime sem horário, ficam em "Sem dia definido" até você escolher o dia (`release_days`); o dia escolhido vence o do AniList. Regras de dia e agrupamento em `lib/utils/week.utils.ts`.
+- **Semana:** o que sai em cada dia, no horário de Brasília, de hoje em diante, nos mesmos cards de capa da Lista (`acerola-release-card`, com o horário do episódio como selo e o seletor de dia embaixo). Anime pelo horário do AniList (`next_airing_at`), em "Minha lista" ou na "Temporada" inteira (o server espelha os 150 animes mais populares da temporada uma vez por dia; a tela não gasta request). Mangá, e anime sem horário, ficam em "Sem dia definido" até você escolher o dia (`release_days`); o dia escolhido vence o do AniList. Regras de dia e agrupamento em `lib/utils/week.util.ts`.
 - **Obra:** banner, números (média, total, próximo episódio), status em fichas, progresso com +/−, nota e sinopse.
 - **Buscar:** espelho primeiro; o botão "Buscar também no AniList" gasta 1 request.
 - **Sync:** estado do último sync, botões "Sincronizar agora" e "Lista inteira", **logs ao vivo**, agenda (Brasília, com o UTC ao lado), syncs anteriores e o histórico do que foi marcado.
@@ -181,7 +181,7 @@ Telas:
 
 Ao abrir o popup numa página de obra ou capítulo de um site rastreado, o topo da lista mostra **essa obra** (o content script responde `page:current`). Se ela não foi achada, o botão "Vincular" abre a busca.
 
-Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só claro/escuro), tipografia grande e pesada, blocos de cor `*-soft` e **nenhuma borda colorida**. Animações com GSAP (`lib/utils/motion.utils.ts`): entrada em cascata dos cards, contagem dos números, pílula que desliza entre as abas, "pulo" do +1 e linhas de log entrando. Quem pede menos movimento no sistema não vê animação. As regras de design (só tokens de cor, raio e sombra; nenhuma borda colorida) estão na skill `.claude/skills/acerola-design` e são conferidas por `scripts/design/check-design.mjs` (pre-commit do lefthook, CI e hook do Claude Code).
+Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só claro/escuro), tipografia grande e pesada, blocos de cor `*-soft` e **nenhuma borda colorida**. Animações com GSAP (`lib/utils/motion.util.ts`): entrada em cascata dos cards, contagem dos números, pílula que desliza entre as abas, "pulo" do +1 e linhas de log entrando. Quem pede menos movimento no sistema não vê animação. As regras de design (só tokens de cor, raio e sombra; nenhuma borda colorida) estão na skill `.claude/skills/acerola-design` e são conferidas por `scripts/design/check-design.mjs` (pre-commit do lefthook, CI e hook do Claude Code).
 
 ### 4.2 Tracking (estilo MALSync)
 
@@ -201,7 +201,7 @@ Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só clar
 
 ### 4.3 Avisos (background)
 
-O service worker confere o espelho a cada 15 min (`browser.alarms`), ao abrir o navegador e quando o popup fecha, e compara com o que viu na última vez (`lib/services/airing.service.ts`; estado em `storage`). Nenhum request ao AniList: o server já mantém `next_airing_at` e o status em dia (sync automático de hora em hora, que atualiza anime no ar e tudo que ainda não saiu, mangá planejado incluso).
+O service worker confere o espelho a cada 15 min (`browser.alarms`), ao abrir o navegador e quando o popup fecha, e compara com o que viu na última vez (`lib/services/airing/`; estado em `storage`). Nenhum request ao AniList: o server já mantém `next_airing_at` e o status em dia (sync automático de hora em hora, que atualiza anime no ar e tudo que ainda não saiu, mangá planejado incluso).
 
 | Aviso | Para | Dispara quando | Chave no `storage` |
 |---|---|---|---|

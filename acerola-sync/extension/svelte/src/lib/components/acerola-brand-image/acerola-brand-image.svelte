@@ -15,7 +15,7 @@
 
 <script lang="ts">
 	import { brandUrl } from '$lib/constants/brand';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 
 	let { data, ui }: AcerolaBrandImageProps = $props();
 </script>

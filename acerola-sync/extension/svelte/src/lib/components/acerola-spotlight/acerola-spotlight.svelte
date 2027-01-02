@@ -23,9 +23,9 @@
 <script lang="ts">
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
-	import { canIncrement, progressPercent } from '$lib/utils/media.utils';
-	import { revealIn } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { canIncrement, progressPercent } from '$lib/utils/media.util';
+	import { revealIn } from '$lib/utils/motion.util';
 
 	let { data, events, ui }: AcerolaSpotlightProps = $props();
 

@@ -23,10 +23,10 @@
 
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
-	import { prefersReducedMotion } from '$lib/utils/motion.utils';
-	import { slidingIndicator } from '$lib/utils/sliding-indicator.utils';
-	import { wheelScroll } from '$lib/utils/wheel-scroll.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { prefersReducedMotion } from '$lib/utils/motion.util';
+	import { slidingIndicator } from '$lib/utils/sliding-indicator.util';
+	import { wheelScroll } from '$lib/utils/wheel-scroll.util';
 	import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
 	import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
 	import { tick } from 'svelte';

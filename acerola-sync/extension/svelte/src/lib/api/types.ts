@@ -118,7 +118,7 @@ export type EntryPatch = Partial<
 	Pick<Entry, 'status' | 'progress' | 'progressVolumes' | 'score' | 'notes' | 'private'>
 >;
 
-/** One title on the week screen. The day is decided on the screen (`week.utils`). */
+/** One title on the week screen. The day is decided on the screen (`week.util`). */
 export type ReleaseItem = {
 	media: Media;
 	entry: Entry | null;

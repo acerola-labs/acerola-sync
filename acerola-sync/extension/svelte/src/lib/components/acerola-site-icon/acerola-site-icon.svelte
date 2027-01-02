@@ -12,8 +12,8 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
-	import { faviconUrl } from '$lib/utils/favicon.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { faviconUrl } from '$lib/utils/favicon.util';
 
 	let { data, ui }: AcerolaSiteIconProps = $props();
 

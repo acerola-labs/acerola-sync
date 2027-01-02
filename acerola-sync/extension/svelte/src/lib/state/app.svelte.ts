@@ -10,7 +10,7 @@ import {
 	saveSession,
 	type StoredSession
 } from '$lib/services/session.service';
-import { screenError, type ScreenError } from '$lib/utils/error-screen.utils';
+import { screenError, type ScreenError } from '$lib/utils/error-screen.util';
 import { toast } from 'svelte-sonner';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
@@ -153,9 +153,6 @@ export const app = {
 	get attempt() {
 		return attempt;
 	},
-	get canGoBack() {
-		return stack.length > 0;
-	},
 
 	async init(appMode: AppMode = 'popup') {
 		mode = appMode;
@@ -232,10 +229,6 @@ export const app = {
 		}
 		session = null;
 		await saveSession(null);
-	},
-
-	refreshCustomSites() {
-		return api ? refreshCustomSites(api) : Promise.resolve();
 	},
 
 	/**
