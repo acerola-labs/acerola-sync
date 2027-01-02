@@ -18,7 +18,7 @@ vi.mock('$lib/state/app.svelte', () => ({
 	app: { mode: 'popup', push: (...args: unknown[]) => push(...args), back: vi.fn() }
 }));
 
-import NotificationsScreen from './notifications-screen.svelte';
+import NotificationsPage from '../page.svelte';
 
 function item(mediaId: number, episode: number, read: boolean): NotificationItem {
 	return {
@@ -32,20 +32,20 @@ function item(mediaId: number, episode: number, read: boolean): NotificationItem
 	};
 }
 
-describe('NotificationsScreen', () => {
+describe('NotificationsPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		saved = null;
 	});
 
 	it('sem aviso mostra o vazio', async () => {
-		render(NotificationsScreen);
+		render(NotificationsPage);
 		expect(await screen.findByText('Nenhum aviso ainda')).toBeInTheDocument();
 	});
 
 	it('lista os últimos, marca o novo e salva tudo como lido', async () => {
 		saved = [item(2, 7, false), item(1, 4, true)];
-		render(NotificationsScreen);
+		render(NotificationsPage);
 
 		expect(await screen.findByText('Obra 2')).toBeInTheDocument();
 		expect(screen.getByText('Obra 1')).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('NotificationsScreen', () => {
 			{ ...base, id: 'cancelled:5', kind: 'cancelled', mediaId: 5 },
 			{ ...base, id: 'airing:6:9', mediaId: 6, episode: 9 }
 		];
-		render(NotificationsScreen);
+		render(NotificationsPage);
 
 		expect(
 			await screen.findByText(/Ganhou data.*01\/12.*00:00|Got a date.*01\/12/)
@@ -86,7 +86,7 @@ describe('NotificationsScreen', () => {
 
 	it('abre a obra e limpa a lista', async () => {
 		saved = [item(2, 7, true)];
-		render(NotificationsScreen);
+		render(NotificationsPage);
 
 		await userEvent.click(await screen.findByText('Obra 2'));
 		expect(push).toHaveBeenCalledWith({ name: 'media', mediaId: 2 });

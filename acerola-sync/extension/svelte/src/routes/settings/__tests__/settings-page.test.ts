@@ -69,9 +69,9 @@ vi.mock('$lib/state/app.svelte', () => ({
 	}
 }));
 
-import SettingsScreen from './settings-screen.svelte';
+import SettingsPage from '../page.svelte';
 
-describe('SettingsScreen — sites personalizados', () => {
+describe('SettingsPage — sites personalizados', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		appMock.mode = 'popup';
@@ -82,7 +82,7 @@ describe('SettingsScreen — sites personalizados', () => {
 
 	it('editar abre o formulário preenchido e salva no mesmo site', async () => {
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 
 		await user.click(
 			await screen.findByRole('button', { name: /Editar AnimeFire|Edit AnimeFire/ })
@@ -112,7 +112,7 @@ describe('SettingsScreen — sites personalizados', () => {
 
 	it('trocar o domínio na edição pede a permissão do domínio novo', async () => {
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 		await user.click(
 			await screen.findByRole('button', { name: /Editar AnimeFire|Edit AnimeFire/ })
 		);
@@ -132,7 +132,7 @@ describe('SettingsScreen — sites personalizados', () => {
 	it('site ligado sem permissão mostra "Liberar", que pede a permissão', async () => {
 		contains.mockResolvedValueOnce(false);
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 
 		const grant = await screen.findByRole('button', { name: /Liberar|Allow/ });
 		await user.click(grant);
@@ -141,7 +141,7 @@ describe('SettingsScreen — sites personalizados', () => {
 
 	it('no popup, "Modo avançado" leva o rascunho para a página cheia', async () => {
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 		await user.click(
 			await screen.findByRole('button', { name: /Editar AnimeFire|Edit AnimeFire/ })
 		);
@@ -160,7 +160,7 @@ describe('SettingsScreen — sites personalizados', () => {
 	it('no popup, editar site com o número na página abre direto a página cheia', async () => {
 		api.customSites.mockResolvedValue([{ ...site, progressSource: 'title' }]);
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 		await user.click(
 			await screen.findByRole('button', { name: /Editar AnimeFire|Edit AnimeFire/ })
 		);
@@ -178,7 +178,7 @@ describe('SettingsScreen — sites personalizados', () => {
 			suggestion: null
 		});
 		const user = userEvent.setup();
-		render(SettingsScreen);
+		render(SettingsPage);
 		await user.click(
 			await screen.findByRole('button', { name: /Editar AnimeFire|Edit AnimeFire/ })
 		);

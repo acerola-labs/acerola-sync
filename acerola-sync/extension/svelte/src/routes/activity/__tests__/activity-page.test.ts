@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncRun } from '$lib/api/types';
-import { makeLog } from '../../../tests/fixtures/media';
+import { makeLog } from '../../../../tests/fixtures/media';
 
 function run(status: SyncRun['status'], id = 3): SyncRun {
 	return {
@@ -40,9 +40,9 @@ vi.mock('$lib/state/app.svelte', () => ({
 	}
 }));
 
-import ActivityScreen from './activity-screen.svelte';
+import ActivityPage from '../page.svelte';
 
-describe('ActivityScreen', () => {
+describe('ActivityPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		api.syncStatus.mockResolvedValue({
@@ -59,7 +59,7 @@ describe('ActivityScreen', () => {
 	});
 
 	it('mostra a agenda no horário de Brasília', async () => {
-		render(ActivityScreen);
+		render(ActivityPage);
 		// 12:00 UTC = 09:00 in Brasília.
 		expect(await screen.findByText('09:00')).toBeInTheDocument();
 		expect(screen.getByText('12:00 UTC')).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('ActivityScreen', () => {
 			run: run('SUCCESS'),
 			logs: [makeLog(1, 'Page 1: 2 changed')]
 		});
-		render(ActivityScreen);
+		render(ActivityPage);
 
 		await user.click(await screen.findByRole('button', { name: /Sync now|Sincronizar agora/ }));
 		expect(api.sync).toHaveBeenCalledWith(false);
@@ -81,7 +81,7 @@ describe('ActivityScreen', () => {
 
 	it('salva a agenda convertida para UTC', async () => {
 		const user = userEvent.setup();
-		render(ActivityScreen);
+		render(ActivityPage);
 		await screen.findByText('09:00');
 
 		await user.click(screen.getByRole('button', { name: /^Save$|^Salvar$/ }));
@@ -96,7 +96,7 @@ describe('ActivityScreen', () => {
 			pendingEntries: 0
 		});
 		const user = userEvent.setup();
-		render(ActivityScreen);
+		render(ActivityPage);
 
 		await user.click(await screen.findByRole('button', { name: /New time|Novo horário/ }));
 		const [hours] = await screen.findAllByRole('listbox', { hidden: true });
@@ -116,7 +116,7 @@ describe('ActivityScreen', () => {
 			pendingEntries: 0
 		});
 		const user = userEvent.setup();
-		render(ActivityScreen);
+		render(ActivityPage);
 		await screen.findByRole('button', { name: /New time|Novo horário/ });
 
 		await user.click(screen.getByRole('button', { name: /^Save$|^Salvar$/ }));
@@ -125,7 +125,7 @@ describe('ActivityScreen', () => {
 
 	it('lista inteira automática: mostra o intervalo salvo e troca na hora', async () => {
 		api.saveFullSyncInterval.mockResolvedValue({});
-		render(ActivityScreen);
+		render(ActivityPage);
 		const tabs = await screen.findByRole('tablist', {
 			name: /Lista inteira automática|Automatic full list/
 		});

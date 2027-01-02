@@ -19,15 +19,15 @@
 	import gsap from 'gsap';
 	import { onMount } from 'svelte';
 	import { storage } from 'wxt/utils/storage';
-	import ActivityScreen from './activity-screen.svelte';
-	import HomeScreen from './home-screen.svelte';
-	import LinkScreen from './link-screen.svelte';
-	import LoginScreen from './login-screen.svelte';
-	import MediaScreen from './media-screen.svelte';
-	import NotificationsScreen from './notifications-screen.svelte';
-	import ReleasesScreen from './releases-screen.svelte';
-	import SearchScreen from './search-screen.svelte';
-	import SettingsScreen from './settings-screen.svelte';
+	import ActivityPage from './activity/page.svelte';
+	import HomePage from './home/page.svelte';
+	import LinkPage from './link/page.svelte';
+	import LoginPage from './login/page.svelte';
+	import MediaPage from './media/page.svelte';
+	import NotificationsPage from './notifications/page.svelte';
+	import ReleasesPage from './releases/page.svelte';
+	import SearchPage from './search/page.svelte';
+	import SettingsPage from './settings/page.svelte';
 
 	let { mode }: { mode: AppMode } = $props();
 
@@ -111,23 +111,23 @@
 
 {#snippet content(name: Screen)}
 	{#if name === 'list'}
-		<HomeScreen />
+		<HomePage />
 	{:else if name === 'releases'}
-		<ReleasesScreen />
+		<ReleasesPage />
 	{:else if name === 'search'}
-		<SearchScreen />
+		<SearchPage />
 	{:else if name === 'activity'}
-		<ActivityScreen />
+		<ActivityPage />
 	{:else if name === 'settings'}
-		<SettingsScreen />
+		<SettingsPage />
 	{:else if name === 'media' && app.route.name === 'media'}
 		{#key app.route.mediaId}
-			<MediaScreen mediaId={app.route.mediaId} />
+			<MediaPage mediaId={app.route.mediaId} />
 		{/key}
 	{:else if name === 'link' && app.route.name === 'link'}
-		<LinkScreen request={app.route.request} />
+		<LinkPage request={app.route.request} />
 	{:else if name === 'notifications'}
-		<NotificationsScreen />
+		<NotificationsPage />
 	{/if}
 {/snippet}
 
@@ -191,7 +191,7 @@
 			{#if !app.ready}
 				<div class="h-64 animate-pulse rounded-card bg-surface"></div>
 			{:else if !loggedIn}
-				<div class="mx-auto max-w-md"><LoginScreen /></div>
+				<div class="mx-auto max-w-md"><LoginPage /></div>
 			{:else}
 				{#key app.attempt}
 					{#key screen}
@@ -252,7 +252,7 @@
 			{#if !app.ready}
 				<div class="h-40 animate-pulse rounded-card bg-surface"></div>
 			{:else if !loggedIn}
-				<LoginScreen />
+				<LoginPage />
 			{:else}
 				{#key app.attempt}
 					{#key app.route}

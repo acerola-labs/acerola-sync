@@ -77,7 +77,7 @@ Os testes visuais (`tests/e2e/visual.spec.ts`) medem o layout de verdade: pílul
 ## Estrutura
 
 - `svelte/src/entrypoints/` — background, popup, página cheia e content scripts.
-- `svelte/src/lib/screens/` — telas.
+- `svelte/src/routes/` — páginas: `<tela>/page.svelte`, com `__tests__/` e `components/` só dela.
 - `svelte/src/lib/components/` — componentes (`.svelte` + `.test.ts` + `.stories.svelte`).
 - `svelte/src/lib/tracking/` — adapters dos sites, runner e aviso na página.
 - `svelte/src/theme/` — cores (cópia do acerola-reader) e tokens de forma.

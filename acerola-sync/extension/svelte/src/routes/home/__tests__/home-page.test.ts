@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeEntryWithMedia } from '../../../tests/fixtures/media';
+import { makeEntryWithMedia } from '../../../../tests/fixtures/media';
 
 const api = {
 	entries: vi.fn(),
@@ -24,9 +24,9 @@ vi.mock('$lib/state/app.svelte', () => ({
 	}
 }));
 
-import HomeScreen from './home-screen.svelte';
+import HomePage from '../page.svelte';
 
-describe('HomeScreen', () => {
+describe('HomePage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		api.entryCounts.mockResolvedValue([
@@ -42,7 +42,7 @@ describe('HomeScreen', () => {
 	});
 
 	it('abre em "assistindo" com o primeiro em destaque', async () => {
-		render(HomeScreen);
+		render(HomePage);
 
 		expect(await screen.findByText('Dandadan')).toBeInTheDocument();
 		expect(api.entries).toHaveBeenCalledWith({
@@ -59,7 +59,7 @@ describe('HomeScreen', () => {
 
 	it('troca de status e de tipo buscando do espelho', async () => {
 		const user = userEvent.setup();
-		render(HomeScreen);
+		render(HomePage);
 		await screen.findByText('Dandadan');
 
 		await user.click(screen.getByRole('tab', { name: /Completed|Completo/ }));
@@ -75,7 +75,7 @@ describe('HomeScreen', () => {
 
 	it('"revendo" aparece mesmo sem nada nele, e abre a lista', async () => {
 		const user = userEvent.setup();
-		render(HomeScreen);
+		render(HomePage);
 		await screen.findByText('Dandadan');
 
 		const rewatching = screen.getByRole('tab', { name: /Rewatching|Revendo/ });
@@ -91,7 +91,7 @@ describe('HomeScreen', () => {
 
 	it('filtro vai para o server na lista e na contagem, e tira o destaque', async () => {
 		const user = userEvent.setup();
-		render(HomeScreen);
+		render(HomePage);
 		await screen.findByText('Dandadan');
 
 		await user.click(screen.getByRole('button', { name: /Filtros|Filters/ }));
@@ -123,7 +123,7 @@ describe('HomeScreen', () => {
 			),
 			pending: false
 		});
-		render(HomeScreen);
+		render(HomePage);
 		const card = (await screen.findByText('Dandadan')).closest(
 			'[data-media-card]'
 		) as HTMLElement;
@@ -141,7 +141,7 @@ describe('HomeScreen', () => {
 				makeEntryWithMedia({}, { id: index + 1, titleUserPreferred: `Obra ${index + 1}` })
 			)
 		);
-		render(HomeScreen);
+		render(HomePage);
 		await screen.findByText('Obra 48');
 		expect(document.querySelector('[data-sentinel]')).toBeInTheDocument();
 	});
@@ -159,7 +159,7 @@ describe('HomeScreen', () => {
 			},
 			resolved: null
 		};
-		render(HomeScreen);
+		render(HomePage);
 		expect(await screen.findByText('RuriDragon')).toBeInTheDocument();
 		expect(document.querySelector('[data-here]')).toBeInTheDocument();
 		(app as { here: unknown }).here = null;
