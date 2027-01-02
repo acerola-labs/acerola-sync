@@ -74,10 +74,13 @@ impl TestDb {
     }
 }
 
+/// Tests start in parallel and the clock can repeat: the counter keeps the database name unique.
 fn rand_suffix() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    format!("{}_{}", std::process::id(), nanos)
+    format!("{}_{}_{}", std::process::id(), nanos, NEXT.fetch_add(1, Ordering::Relaxed))
 }
 
 fn replace_database(url: &str, name: &str) -> String {
