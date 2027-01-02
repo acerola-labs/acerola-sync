@@ -153,9 +153,6 @@ export const app = {
 	get attempt() {
 		return attempt;
 	},
-	get canGoBack() {
-		return stack.length > 0;
-	},
 
 	async init(appMode: AppMode = 'popup') {
 		mode = appMode;
@@ -232,10 +229,6 @@ export const app = {
 		}
 		session = null;
 		await saveSession(null);
-	},
-
-	refreshCustomSites() {
-		return api ? refreshCustomSites(api) : Promise.resolve();
 	},
 
 	/**

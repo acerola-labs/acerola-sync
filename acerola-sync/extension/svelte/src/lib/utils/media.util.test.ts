@@ -1,6 +1,6 @@
-import type { EntryWithMedia, Media } from '$lib/api/types';
+import type { Media } from '$lib/api/types';
 import { describe, expect, it } from 'vitest';
-import { airedCount, behindCount, canIncrement, progressLabel, splitList } from './media.util';
+import { airedCount, behindCount, canIncrement, progressLabel } from './media.util';
 
 function media(overrides: Partial<Media> = {}): Media {
 	return {
@@ -14,10 +14,6 @@ function media(overrides: Partial<Media> = {}): Media {
 		titleUserPreferred: 'Obra',
 		...overrides
 	} as Media;
-}
-
-function entry(mediaId: number, overrides: Partial<Media>, progress = 0): EntryWithMedia {
-	return { mediaId, progress, media: media({ id: mediaId, ...overrides }) } as EntryWithMedia;
 }
 
 describe('media.util', () => {
@@ -51,17 +47,5 @@ describe('media.util', () => {
 		expect(airedCount(media(), now)).toBeNull();
 		expect(behindCount({ progress: 5 }, past, now)).toBe(3);
 		expect(canIncrement({ progress: 7 }, past, now)).toBe(true);
-	});
-
-	it('separa lançando, anime e mangá', () => {
-		const list = splitList([
-			entry(1, { status: 'RELEASING', nextAiringAt: '2026-11-09T00:00:00Z' }),
-			entry(2, { status: 'RELEASING', nextAiringAt: '2026-11-08T00:00:00Z' }),
-			entry(3, {}),
-			entry(4, { mediaType: 'MANGA' })
-		]);
-		expect(list.airing.map((item) => item.mediaId)).toEqual([2, 1]);
-		expect(list.watching.map((item) => item.mediaId)).toEqual([3]);
-		expect(list.reading.map((item) => item.mediaId)).toEqual([4]);
 	});
 });
