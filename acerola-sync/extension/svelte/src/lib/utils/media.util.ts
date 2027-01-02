@@ -1,4 +1,4 @@
-import type { Entry, EntryWithMedia, Media } from '$lib/api/types';
+import type { Entry, Media } from '$lib/api/types';
 import { latestAired } from '$lib/services/airing/notices.service';
 
 /** Total episodes (anime) or chapters (manga), when AniList knows. */
@@ -46,22 +46,4 @@ export function canIncrement(
 export function progressPercent(entry: Pick<Entry, 'progress'>, media: Media): number | undefined {
 	const total = totalUnits(media);
 	return total ? Math.min(100, (entry.progress / total) * 100) : undefined;
-}
-
-/** Splits the list like AniMouto: airing (by next episode), anime and manga. */
-export function splitList(entries: EntryWithMedia[]) {
-	const anime = entries.filter((entry) => entry.media.mediaType === 'ANIME');
-	const airing = anime
-		.filter((entry) => entry.media.status === 'RELEASING' && entry.media.nextAiringAt)
-		.sort(
-			(a, b) =>
-				Date.parse(a.media.nextAiringAt ?? '') - Date.parse(b.media.nextAiringAt ?? '')
-		);
-	const airingIds = new Set(airing.map((entry) => entry.mediaId));
-
-	return {
-		airing,
-		watching: anime.filter((entry) => !airingIds.has(entry.mediaId)),
-		reading: entries.filter((entry) => entry.media.mediaType === 'MANGA')
-	};
 }

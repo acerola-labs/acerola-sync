@@ -190,8 +190,6 @@ export function createApi(serverUrl: string, sessionToken?: string | null, fetch
 			mediaId: number;
 			title?: string;
 		}) => request<SiteMapping>('PUT', '/track/mapping', input),
-		deleteMapping: (site: string, identifier: string) =>
-			request<void>('DELETE', withQuery('/track/mapping', { site, identifier })),
 		history: (limit = 50) => request<HistoryItem[]>('GET', withQuery('/history', { limit })),
 
 		customSites: () => request<CustomSite[]>('GET', '/custom-sites'),
