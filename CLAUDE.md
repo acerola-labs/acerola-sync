@@ -62,7 +62,7 @@ Antes de mexer, carregue a skill certa e siga-a:
 - Cores do tema em `theme/colors/catppuccin.css`, cópia exata do acerola-reader (só claro/escuro);
   raio e sombra em `theme/tokens.css`. Fora do Tailwind (aviso em shadow DOM no site), injete o
   `catppuccin.css` e use `var(--success)` etc., como em `lib/tracking/toast.ts`.
-- Animação com as actions de `lib/utils/motion.utils.ts` (GSAP): `staggerIn`, `revealIn`,
+- Animação com as actions de `lib/utils/motion.util.ts` (GSAP): `staggerIn`, `revealIn`,
   `countUp`, `pop`, `spinWhile`.
 - Componente que mede tamanho ou posição (indicador, rolagem, fade) precisa de um caso em
   `extension/tests/e2e/visual.spec.ts`: o jsdom dos unitários não mede layout.
