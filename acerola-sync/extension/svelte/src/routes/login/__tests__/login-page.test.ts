@@ -112,11 +112,19 @@ describe('LoginPage', () => {
 	});
 
 	it('guarda o endereço uma vez, depois que a digitação para', async () => {
-		render(LoginPage);
-		await userEvent.type(urlField(), 'https://a.b/');
-		expect(mocks.setItem).not.toHaveBeenCalled();
-		await vi.waitFor(() => expect(mocks.setItem).toHaveBeenCalledTimes(1));
-		expect(mocks.setItem).toHaveBeenCalledWith(STORAGE_KEYS.serverUrl, 'https://a.b');
+		// Fake clock: on a busy machine the real 400 ms pause could end between two keys.
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			render(LoginPage);
+			await userEvent.setup({ delay: null }).type(urlField(), 'https://a.b/');
+			vi.advanceTimersByTime(399);
+			expect(mocks.setItem).not.toHaveBeenCalled();
+			vi.advanceTimersByTime(1);
+			expect(mocks.setItem).toHaveBeenCalledTimes(1);
+			expect(mocks.setItem).toHaveBeenCalledWith(STORAGE_KEYS.serverUrl, 'https://a.b');
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('copia o endereço de retorno', async () => {
