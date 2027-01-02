@@ -82,8 +82,14 @@ Antes de mexer, carregue a skill certa e siga-a:
   deploy é do repo `acerola-labs/acerola-gitops` (Argo CD no k3s).
 - **Pastas**: os apps moram em `acerola-sync/extension/` e `acerola-sync/server/`; o local de
   commit do server é `backend`, não `server`, para manter o histórico.
-- **Extensão sem rotas**: telas em `lib/screens/` (o WXT não tem router) e import por `$lib/*`
-  em vez de `#lib/*`.
+- **Páginas sem roteador**: cada tela é uma pasta em `svelte/src/routes/<tela>/`, como no
+  acerola-reader, mas o arquivo é `page.svelte` (e `layout.svelte` na raiz), sem o `+`: o WXT não
+  tem o roteador do SvelteKit, e quem troca de tela é o `layout.svelte`. Teste em
+  `__tests__/<tela>-page.test.ts`; componente só daquela tela em `components/acerola-<tela>-<nome>`,
+  com `.svelte` + `.test.ts` + `.stories.svelte`. Import por `$lib/*` em vez de `#lib/*`.
+- **Pasta no lugar de prefixo**: dois ou mais arquivos irmãos sobre o mesmo assunto viram uma pasta
+  com o nome do assunto. Em Rust o arquivo perde o prefixo e o `mod.rs` só declara e reexporta;
+  componente mantém o nome inteiro.
 - **Migrations** (`server/src/infra/db/migrations/`) ficam com os comentários em português: mudar o
   arquivo muda o checksum e o sqlx recusa o banco que já aplicou a versão antiga.
 - **`catppuccin.css`** fica com o comentário original: é cópia exata do acerola-reader.
