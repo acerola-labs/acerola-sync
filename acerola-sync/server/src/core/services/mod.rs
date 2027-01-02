@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod clock;
+pub mod custom_sites;
 pub mod entries;
 pub mod releases;
 pub mod schedule;
