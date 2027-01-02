@@ -19,6 +19,14 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 3. Cada item numa linha, começando pelo nome da coisa em negrito: `- **Semana:** …`.
 4. Fora do texto: CI, refatoração, teste, lint, docs internas e nomes de classe ou arquivo.
 
+## 1.8.11 · 2 jan 2027
+
+Ícone de play novo nos links de onde assistir.
+
+### Mudanças e melhorias
+
+- **Onde assistir:** o botão de play usa o mesmo estilo dos outros ícones da extensão.
+
 ## 1.8.10 · 30 dez 2026
 
 As abas rolam com a roda do mouse, e "Revendo" aparece sempre.
