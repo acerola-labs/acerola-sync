@@ -5,7 +5,8 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/design/check-design.mjs --summary",
+						"command": "node",
+						"args": ["${CLAUDE_PROJECT_DIR}/scripts/design/check-design.mjs", "--summary"],
 						"timeout": 10
 					}
 				]
@@ -17,13 +18,15 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/design/check-design.mjs --hook",
+						"command": "node",
+						"args": ["${CLAUDE_PROJECT_DIR}/scripts/design/check-design.mjs", "--hook"],
 						"timeout": 20,
 						"statusMessage": "Conferindo o design Acerola…"
 					},
 					{
 						"type": "command",
-						"command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/i18n/check-i18n.mjs --hook",
+						"command": "node",
+						"args": ["${CLAUDE_PROJECT_DIR}/scripts/i18n/check-i18n.mjs", "--hook"],
 						"timeout": 20,
 						"statusMessage": "Conferindo o i18n Acerola…"
 					}
