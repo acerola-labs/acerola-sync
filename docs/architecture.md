@@ -37,8 +37,8 @@ Rust + axum + sqlx, nas mesmas camadas do acerola-reader:
 |---|---|
 | `bios` | env, pool do Postgres, `AppState`, rotas, CORS |
 | `cmd` | handlers (`features`) e payloads (`events`) de cada rota |
-| `core/services` | auth, entries (regras de edição), sync (espelho), schedule, search, tracking |
-| `core/workers` | `scheduler`: a cada 30 s confere a agenda e a cada 5 min as pendências, lendo só o `scheduler_state` (memória); vai ao banco só quando um sync vence ou há pendência |
+| `core/services` | auth, custom_sites (validação do site personalizado), entries (regras de edição), sync (espelho), schedule, search, tracking |
+| `core/workers` | `scheduler`: a cada 30 s confere a agenda e a cada 5 min as pendências, lendo só o `scheduler/state.rs` (memória); vai ao banco só quando um sync vence ou há pendência |
 | `data` | models e repositories (SQL explícito) |
 | `infra` | cliente do AniList, crypto, migrations, erros |
 
@@ -77,7 +77,7 @@ Um sync por vez (`sync_lock`). O `POST /sync` responde **202** na hora e roda em
 - `sync_settings.schedule_times` é uma lista de horários `TIME` em UTC. A tela converte de/para o horário de Brasília.
 - Cada horário roda uma vez (`last_scheduled_slot`). Se o server ficou fora no horário, roda uma vez ao voltar, não uma por horário perdido.
 - Salvar a agenda não dispara sync na hora: o horário que já passou hoje conta como atendido.
-- **O worker decide em memória** (`core/workers/scheduler_state.rs`): por usuário, horários, último horário atendido, intervalo do automático, início do último sync e se há entrada pendente. Carrega tudo do banco no boot e no login, e quem muda um desses fatos atualiza o `state.scheduler` (rotas de agenda e intervalo, `prepare` do sync, `save` e `push_pending` das entradas). Antes, o tick de 30 s fazia duas ou três consultas e um Postgres cobrado por tempo ligado (Neon) nunca dormia. Vale para uma instância só: com duas réplicas cada uma teria o seu mapa (as escritas continuam no banco, então o pior caso é um sync repetido, que o `sync_lock` e o `Conflict` absorvem).
+- **O worker decide em memória** (`core/workers/scheduler/state.rs`): por usuário, horários, último horário atendido, intervalo do automático, início do último sync e se há entrada pendente. Carrega tudo do banco no boot e no login, e quem muda um desses fatos atualiza o `state.scheduler` (rotas de agenda e intervalo, `prepare` do sync, `save` e `push_pending` das entradas). Antes, o tick de 30 s fazia duas ou três consultas e um Postgres cobrado por tempo ligado (Neon) nunca dormia. Vale para uma instância só: com duas réplicas cada uma teria o seu mapa (as escritas continuam no banco, então o pior caso é um sync repetido, que o `sync_lock` e o `Conflict` absorvem).
 
 ### 3.4 Semana (temporada e dias)
 
