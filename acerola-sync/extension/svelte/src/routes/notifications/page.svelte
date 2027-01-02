@@ -2,7 +2,7 @@
 	import AcerolaEmptyState from '$lib/components/acerola-empty-state/acerola-empty-state.svelte';
 	import { STORAGE_KEYS } from '$lib/constants/storage-keys';
 	import { m } from '$lib/paraglide/messages';
-	import { noticeMessage, type NotificationItem } from '$lib/services/airing.service';
+	import { noticeMessage, type NotificationItem } from '$lib/services/airing/notices.service';
 	import { app } from '$lib/state/app.svelte';
 	import { staggerIn } from '$lib/utils/motion.util';
 	import { formatDateTime } from '$lib/utils/time.util';

@@ -8,7 +8,7 @@
 	import { app, isTopRoute, type AppMode, type TopRoute } from '$lib/state/app.svelte';
 	import { prefersReducedMotion, revealIn } from '$lib/utils/motion.util';
 	import { STORAGE_KEYS } from '$lib/constants/storage-keys';
-	import type { NotificationItem } from '$lib/services/airing.service';
+	import type { NotificationItem } from '$lib/services/airing/notices.service';
 	import ActivityIcon from '@lucide/svelte/icons/activity';
 	import BellIcon from '@lucide/svelte/icons/bell';
 	import CalendarDaysIcon from '@lucide/svelte/icons/calendar-days';

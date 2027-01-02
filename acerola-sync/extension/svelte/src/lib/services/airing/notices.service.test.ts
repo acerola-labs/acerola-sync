@@ -9,7 +9,7 @@ import {
 	notificationId,
 	NOTIFICATIONS_KEPT,
 	type PlannedState
-} from './airing.service';
+} from './notices.service';
 
 const NOW = Date.parse('2026-11-13T12:00:00Z');
 const HOUR = 3_600_000;
