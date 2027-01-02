@@ -21,12 +21,11 @@ Quem lê é quem vai instalar a extensão. Escreva para essa pessoa, não para q
 
 ## 1.8.11 · 2 jan 2027
 
-Ícone de play novo nos links de onde assistir, e a extensão reorganizada por dentro.
+Ícone de play novo nos links de onde assistir.
 
 ### Mudanças e melhorias
 
 - **Onde assistir:** o botão de play usa o mesmo estilo dos outros ícones da extensão.
-- **Extensão mais enxuta:** saiu o que não era usado. Nada muda no que você já faz nela.
 
 ## 1.8.10 · 30 dez 2026
 
