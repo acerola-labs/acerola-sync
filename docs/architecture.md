@@ -173,7 +173,7 @@ A mesma interface roda em dois modos (`routes/layout.svelte`):
 
 Telas:
 - **Lista:** as palavras "Anime" e "Mangá" grandes são as abas de tipo. Abas por status com contagem (assistindo, completo, planejado, pausado, largado), como o MALSync. A última obra mexida vira o destaque "Continuar" com o +1 grande. Cards com selos de progresso, atraso e próximo episódio.
-- **Semana:** o que sai em cada dia, no horário de Brasília, de hoje em diante, nos mesmos cards de capa da Lista (`acerola-release-card`, com o horário do episódio como selo e o seletor de dia embaixo). Anime pelo horário do AniList (`next_airing_at`), em "Minha lista" ou na "Temporada" inteira (o server espelha os 150 animes mais populares da temporada uma vez por dia; a tela não gasta request). Mangá, e anime sem horário, ficam em "Sem dia definido" até você escolher o dia (`release_days`); o dia escolhido vence o do AniList. Regras de dia e agrupamento em `lib/utils/week.utils.ts`.
+- **Semana:** o que sai em cada dia, no horário de Brasília, de hoje em diante, nos mesmos cards de capa da Lista (`acerola-release-card`, com o horário do episódio como selo e o seletor de dia embaixo). Anime pelo horário do AniList (`next_airing_at`), em "Minha lista" ou na "Temporada" inteira (o server espelha os 150 animes mais populares da temporada uma vez por dia; a tela não gasta request). Mangá, e anime sem horário, ficam em "Sem dia definido" até você escolher o dia (`release_days`); o dia escolhido vence o do AniList. Regras de dia e agrupamento em `lib/utils/week.util.ts`.
 - **Obra:** banner, números (média, total, próximo episódio), status em fichas, progresso com +/−, nota e sinopse.
 - **Buscar:** espelho primeiro; o botão "Buscar também no AniList" gasta 1 request.
 - **Sync:** estado do último sync, botões "Sincronizar agora" e "Lista inteira", **logs ao vivo**, agenda (Brasília, com o UTC ao lado), syncs anteriores e o histórico do que foi marcado.
@@ -181,7 +181,7 @@ Telas:
 
 Ao abrir o popup numa página de obra ou capítulo de um site rastreado, o topo da lista mostra **essa obra** (o content script responde `page:current`). Se ela não foi achada, o botão "Vincular" abre a busca.
 
-Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só claro/escuro), tipografia grande e pesada, blocos de cor `*-soft` e **nenhuma borda colorida**. Animações com GSAP (`lib/utils/motion.utils.ts`): entrada em cascata dos cards, contagem dos números, pílula que desliza entre as abas, "pulo" do +1 e linhas de log entrando. Quem pede menos movimento no sistema não vê animação. As regras de design (só tokens de cor, raio e sombra; nenhuma borda colorida) estão na skill `.claude/skills/acerola-design` e são conferidas por `scripts/design/check-design.mjs` (pre-commit do lefthook, CI e hook do Claude Code).
+Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só claro/escuro), tipografia grande e pesada, blocos de cor `*-soft` e **nenhuma borda colorida**. Animações com GSAP (`lib/utils/motion.util.ts`): entrada em cascata dos cards, contagem dos números, pílula que desliza entre as abas, "pulo" do +1 e linhas de log entrando. Quem pede menos movimento no sistema não vê animação. As regras de design (só tokens de cor, raio e sombra; nenhuma borda colorida) estão na skill `.claude/skills/acerola-design` e são conferidas por `scripts/design/check-design.mjs` (pre-commit do lefthook, CI e hook do Claude Code).
 
 ### 4.2 Tracking (estilo MALSync)
 
