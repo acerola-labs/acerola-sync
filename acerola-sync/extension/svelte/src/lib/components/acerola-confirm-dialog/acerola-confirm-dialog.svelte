@@ -23,8 +23,8 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
-	import { pop } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { pop } from '$lib/utils/motion.util';
 	import LoaderIcon from '@lucide/svelte/icons/loader-circle';
 	import { AlertDialog } from 'bits-ui';
 

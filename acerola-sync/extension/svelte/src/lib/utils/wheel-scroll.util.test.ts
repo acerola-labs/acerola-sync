@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { wheelScroll } from './wheel-scroll.utils';
+import { wheelScroll } from './wheel-scroll.util';
 
 const MAX = 200;
 

@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/svelte-vite';
 	import { toast } from 'svelte-sonner';
 	import AcerolaSonner from './acerola-sonner.svelte';
-	import { toastAsync } from '$lib/utils/toast-async.utils';
+	import { toastAsync } from '$lib/utils/toast/async.util';
 
 	function fakeInstantAction(): Promise<void> {
 		// Resolves immediately on purpose: it is the case `toastAsync` guards (`minDurationMs`),

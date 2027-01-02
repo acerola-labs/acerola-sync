@@ -15,9 +15,9 @@
 	import { testSiteOnTab, type SiteTestResult } from '$lib/services/site-test.service';
 	import type { ProgressSuggestion } from '$lib/tracking/progress-source';
 	import { createCustomAdapter, readsProgressFromPage } from '$lib/tracking/sites/custom';
-	import { cn } from '$lib/utils/cn.utils';
-	import { mediaTypeLabel } from '$lib/utils/labels.utils';
-	import { staggerIn } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { mediaTypeLabel } from '$lib/utils/labels.util';
+	import { staggerIn } from '$lib/utils/motion.util';
 	import ExpandIcon from '@lucide/svelte/icons/expand';
 	import FlaskConicalIcon from '@lucide/svelte/icons/flask-conical';
 	import SlidersHorizontalIcon from '@lucide/svelte/icons/sliders-horizontal';

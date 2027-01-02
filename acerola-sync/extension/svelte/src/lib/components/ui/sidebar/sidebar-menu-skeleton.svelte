@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn, type WithElementRef } from '$lib/utils/cn.utils';
+	import { cn, type WithElementRef } from '$lib/utils/cn.util';
 	import { Skeleton } from '$lib/components/ui/skeleton/index';
 	import type { HTMLAttributes } from 'svelte/elements';
 

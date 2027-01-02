@@ -4,7 +4,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { getRedirectUrl, requestAnilistToken } from '$lib/services/anilist-auth.service';
 	import { app } from '$lib/state/app.svelte';
-	import { revealIn } from '$lib/utils/motion.utils';
+	import { revealIn } from '$lib/utils/motion.util';
 	import { STORAGE_KEYS } from '$lib/constants/storage-keys';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import { onDestroy } from 'svelte';

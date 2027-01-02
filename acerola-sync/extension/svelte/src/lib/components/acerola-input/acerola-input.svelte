@@ -22,7 +22,7 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 
 	let { state: control, events, ui }: AcerolaInputProps = $props();
 

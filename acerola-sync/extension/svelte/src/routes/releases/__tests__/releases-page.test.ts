@@ -3,8 +3,8 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReleaseItem } from '$lib/api/types';
 import { makeEntry, makeMedia } from '../../../../tests/fixtures/media';
-import { formatTimeOfDay } from '$lib/utils/time.utils';
-import { weekdayInSaoPaulo } from '$lib/utils/week.utils';
+import { formatTimeOfDay } from '$lib/utils/time.util';
+import { weekdayInSaoPaulo } from '$lib/utils/week.util';
 
 const api = { releasesWeek: vi.fn(), saveReleaseDay: vi.fn() };
 const push = vi.fn();

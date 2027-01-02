@@ -6,7 +6,7 @@
 	import { initTheme } from '$lib/hooks/theme/use-theme.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app, isTopRoute, type AppMode, type TopRoute } from '$lib/state/app.svelte';
-	import { prefersReducedMotion, revealIn } from '$lib/utils/motion.utils';
+	import { prefersReducedMotion, revealIn } from '$lib/utils/motion.util';
 	import { STORAGE_KEYS } from '$lib/constants/storage-keys';
 	import type { NotificationItem } from '$lib/services/airing.service';
 	import ActivityIcon from '@lucide/svelte/icons/activity';

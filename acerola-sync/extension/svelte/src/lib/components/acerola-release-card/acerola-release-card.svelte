@@ -25,8 +25,8 @@
 	import AcerolaMediaCard from '$lib/components/acerola-media-card/acerola-media-card.svelte';
 	import AcerolaPopover from '$lib/components/acerola-popover/acerola-popover.svelte';
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
-	import { weekdayLabel } from '$lib/utils/labels.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { weekdayLabel } from '$lib/utils/labels.util';
 	import CalendarCheckIcon from '@lucide/svelte/icons/calendar-check';
 	import CalendarIcon from '@lucide/svelte/icons/calendar';
 

@@ -3,8 +3,8 @@
 	import type { LinkRequest } from '$lib/messaging';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
-	import { mediaTypeLabel } from '$lib/utils/labels.utils';
-	import { revealIn } from '$lib/utils/motion.utils';
+	import { mediaTypeLabel } from '$lib/utils/labels.util';
+	import { revealIn } from '$lib/utils/motion.util';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import { toast } from 'svelte-sonner';
 	import SearchPage from '../search/page.svelte';

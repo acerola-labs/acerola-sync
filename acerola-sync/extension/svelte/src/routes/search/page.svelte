@@ -5,8 +5,8 @@
 	import AcerolaMediaCard from '$lib/components/acerola-media-card/acerola-media-card.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
-	import { statusLabel } from '$lib/utils/labels.utils';
-	import { staggerIn } from '$lib/utils/motion.utils';
+	import { statusLabel } from '$lib/utils/labels.util';
+	import { staggerIn } from '$lib/utils/motion.util';
 	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import { onMount, untrack } from 'svelte';

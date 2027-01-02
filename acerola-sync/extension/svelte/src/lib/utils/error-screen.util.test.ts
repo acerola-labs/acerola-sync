@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '$lib/api/client';
-import { errorAction, errorKind, screenError } from './error-screen.utils';
+import { errorAction, errorKind, screenError } from './error-screen.util';
 
-describe('error-screen.utils', () => {
+describe('error-screen.util', () => {
 	it('mapeia o status para a variante da tela', () => {
 		expect(errorKind(404)).toBe('notFound');
 		expect(errorKind(503)).toBe('unavailable');

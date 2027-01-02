@@ -6,16 +6,16 @@
 	import AcerolaSection from '$lib/components/acerola-section/acerola-section.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
-	import { seasonLabel, statusLabel, weekdayLabel } from '$lib/utils/labels.utils';
-	import { staggerIn } from '$lib/utils/motion.utils';
-	import { slidingIndicator } from '$lib/utils/sliding-indicator.utils';
-	import { formatDayMonth, formatTimeOfDay } from '$lib/utils/time.utils';
+	import { seasonLabel, statusLabel, weekdayLabel } from '$lib/utils/labels.util';
+	import { staggerIn } from '$lib/utils/motion.util';
+	import { slidingIndicator } from '$lib/utils/sliding-indicator.util';
+	import { formatDayMonth, formatTimeOfDay } from '$lib/utils/time.util';
 	import {
 		dateOfWeekday,
 		daysUntil,
 		groupByWeekday,
 		weekdayInSaoPaulo
-	} from '$lib/utils/week.utils';
+	} from '$lib/utils/week.util';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 

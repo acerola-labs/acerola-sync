@@ -53,7 +53,7 @@
 
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import ClockIcon from '@lucide/svelte/icons/clock';
 	import { Popover } from 'bits-ui';
 
