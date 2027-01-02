@@ -27,7 +27,7 @@ impl TestDatabase {
             .duration_since(std::time::UNIX_EPOCH)
             .expect("relógio válido")
             .as_nanos();
-        let name = format!("acerola_unit_{}_{}", std::process::id(), nanos);
+        let name = format!("acerola_unit_{}_{}_{}", std::process::id(), nanos, next_database());
 
         let mut admin = PgConnection::connect(&admin_url).await.expect("conexão admin");
         sqlx::query(sqlx::AssertSqlSafe(format!("CREATE DATABASE {name}")))
@@ -67,6 +67,13 @@ impl TestDatabase {
         .await
         .unwrap();
     }
+}
+
+/// Tests start in parallel and the clock can repeat: the counter keeps the database name unique.
+fn next_database() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
 pub fn user(id: i64) -> User {

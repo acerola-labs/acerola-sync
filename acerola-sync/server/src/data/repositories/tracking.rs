@@ -304,11 +304,21 @@ mod tests {
             .execute(&pool)
             .await
             .unwrap();
-        let error = sqlx::query(star).bind(1_i64).fetch_all(&pool).await.unwrap_err();
+        // Inside a transaction: outside one, sqlx prepares the query again by itself and hides the error.
+        let mut transaction = pool.begin().await.unwrap();
+        let error = sqlx::query(star).bind(1_i64).fetch_all(&mut *transaction).await.unwrap_err();
         assert!(error.to_string().contains("cached plan must not change result type"));
+        transaction.rollback().await.unwrap();
 
-        // With explicit columns, the same prepared query keeps working.
-        list_custom_sites(&pool, 1).await.unwrap();
+        // With explicit columns, the same query `list_custom_sites` prepared keeps working.
+        let explicit = concat!(
+            "SELECT ",
+            custom_site_columns!(""),
+            " FROM custom_sites WHERE user_id = $1 ORDER BY name"
+        );
+        let mut transaction = pool.begin().await.unwrap();
+        sqlx::query(explicit).bind(1_i64).fetch_all(&mut *transaction).await.unwrap();
+        transaction.rollback().await.unwrap();
         pool.close().await;
         db.drop().await;
     }
