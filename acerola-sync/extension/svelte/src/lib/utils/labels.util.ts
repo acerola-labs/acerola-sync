@@ -1,4 +1,4 @@
-import type { EntryStatus, MediaType } from '$lib/api/types';
+import type { EntryStatus, MediaType, SyncRun } from '$lib/api/types';
 import { m } from '$lib/paraglide/messages';
 
 /** Status name in the screen language; "watching" or "reading" depending on the type. */
@@ -97,3 +97,8 @@ export const formatLabel = (format: string) => label(FORMAT_LABELS, format);
 export const mediaStatusLabel = (status: string) => label(MEDIA_STATUS_LABELS, status);
 export const seasonLabel = (season: string) => label(SEASON_LABELS, season);
 export const relationLabel = (relation: string) => label(RELATION_LABELS, relation);
+
+/** What a sync did: the whole list, or only what changed. */
+export function syncModeLabel(mode: SyncRun['mode']) {
+	return mode === 'FULL' ? m['sync.activity.mode.full']() : m['sync.activity.mode.incremental']();
+}

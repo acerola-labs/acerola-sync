@@ -1,23 +1,19 @@
 <script lang="ts">
-	import AcerolaTimePicker from '$lib/components/acerola-time-picker/acerola-time-picker.svelte';
-	import type { HistoryItem, SyncRun, SyncStatus } from '$lib/api/types';
+	import type { HistoryItem, SyncStatus } from '$lib/api/types';
 	import AcerolaChipTabs from '$lib/components/acerola-chip-tabs/acerola-chip-tabs.svelte';
-	import AcerolaEmptyState from '$lib/components/acerola-empty-state/acerola-empty-state.svelte';
 	import AcerolaLogConsole from '$lib/components/acerola-log-console/acerola-log-console.svelte';
 	import AcerolaSection from '$lib/components/acerola-section/acerola-section.svelte';
 	import AcerolaStatTile from '$lib/components/acerola-stat-tile/acerola-stat-tile.svelte';
-	import AcerolaSwitch from '$lib/components/acerola-switch/acerola-switch.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
 	import { createSyncRunWatcher } from '$lib/state/sync-run.svelte';
-	import { relativeAge } from '$lib/utils/greeting.util';
-	import { revealIn, spinWhile, staggerIn } from '$lib/utils/motion.util';
-	import { formatDateTime, saoPauloToUtc, shortUtc, utcToSaoPaulo } from '$lib/utils/time.util';
-	import PlusIcon from '@lucide/svelte/icons/plus';
-	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
-	import XIcon from '@lucide/svelte/icons/x';
+	import { saoPauloToUtc, utcToSaoPaulo } from '$lib/utils/time.util';
 	import { onDestroy, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
+	import AcerolaActivityHistory from './components/acerola-activity-history/acerola-activity-history.svelte';
+	import AcerolaActivityRuns from './components/acerola-activity-runs/acerola-activity-runs.svelte';
+	import AcerolaActivitySchedule from './components/acerola-activity-schedule/acerola-activity-schedule.svelte';
+	import AcerolaActivityStatusCard from './components/acerola-activity-status-card/acerola-activity-status-card.svelte';
 
 	let tab = $state<'sync' | 'history'>('sync');
 	let status = $state<SyncStatus | null>(null);
@@ -118,18 +114,6 @@
 		}
 	}
 
-	function runLabel(run: SyncRun) {
-		return run.mode === 'FULL'
-			? m['sync.activity.mode.full']()
-			: m['sync.activity.mode.incremental']();
-	}
-
-	function sourceLabel(source: string) {
-		if (source === 'MANUAL') return m['sync.activity.source.manual']();
-		if (source.startsWith('custom:')) return m['sync.activity.source.custom']();
-		return source;
-	}
-
 	onMount(() => {
 		void loadStatus();
 		void loadHistory();
@@ -161,78 +145,10 @@
 	/>
 
 	{#if tab === 'sync'}
-		<!-- Status card: large, colored by the result, with the sync button. -->
-		<section
-			use:revealIn
-			class="flex flex-col gap-4 rounded-card p-5 {running
-				? 'bg-primary-soft text-primary'
-				: current?.status === 'FAILED'
-					? 'bg-destructive-soft text-destructive'
-					: 'bg-success-soft text-success'}"
-		>
-			<div class="flex items-start justify-between gap-3">
-				<div>
-					<p class="text-[11px] font-bold tracking-widest uppercase opacity-80">
-						{current ? runLabel(current) : m['sync.activity.never']()}
-					</p>
-					<p class="mt-1 text-3xl leading-none font-black tracking-tight">
-						{running
-							? m['sync.activity.running']()
-							: current?.status === 'FAILED'
-								? m['sync.activity.failed']()
-								: m['sync.activity.upToDate']()}
-					</p>
-					{#if current && !running}
-						<p class="mt-2 text-xs font-semibold opacity-80">
-							{m['sync.activity.ago']({
-								age: relativeAge(current.finishedAt ?? current.startedAt) ?? ''
-							})}
-							· {formatDateTime(current.startedAt)}
-						</p>
-					{/if}
-				</div>
-				<span
-					use:spinWhile={running}
-					class="flex size-12 flex-none items-center justify-center rounded-full bg-background/40"
-				>
-					<RefreshCwIcon size={22} />
-				</span>
-			</div>
-
-			{#if current && !running}
-				<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-					<span class="rounded-full bg-background/40 px-2.5 py-1">
-						{m['sync.activity.pulled']({ count: current.entriesPulled })}
-					</span>
-					<span class="rounded-full bg-background/40 px-2.5 py-1">
-						{m['sync.activity.pushed']({ count: current.entriesPushed })}
-					</span>
-					<span class="rounded-full bg-background/40 px-2.5 py-1">
-						{m['sync.activity.requests']({ count: current.anilistRequests })}
-					</span>
-				</div>
-			{/if}
-
-			<div class="flex gap-2">
-				<button
-					type="button"
-					class="h-11 flex-1 cursor-pointer rounded-full bg-foreground text-sm font-black text-background transition-transform active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
-					disabled={running}
-					onclick={() => startSync(false)}
-				>
-					{m['sync.activity.syncNow']()}
-				</button>
-				<button
-					type="button"
-					class="h-11 cursor-pointer rounded-full bg-background/40 px-4 text-xs font-bold transition-transform active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
-					disabled={running}
-					onclick={() => startSync(true)}
-					title={m['sync.activity.full.hint']()}
-				>
-					{m['sync.activity.full.label']()}
-				</button>
-			</div>
-		</section>
+		<AcerolaActivityStatusCard
+			data={{ run: current, running }}
+			events={{ onSync: startSync }}
+		/>
 
 		<AcerolaSection
 			data={{ title: m['sync.activity.logs.label'](), hint: m['sync.activity.logs.hint']() }}
@@ -257,72 +173,19 @@
 			/>
 		{/if}
 
-		<AcerolaSection
-			data={{
-				title: m['sync.activity.schedule.label'](),
-				hint: m['sync.activity.schedule.hint']()
+		<AcerolaActivitySchedule
+			data={{ enabled: scheduleEnabled, times: scheduleTimes, newTime }}
+			events={{
+				onToggle: (enabled) => (scheduleEnabled = enabled),
+				onRemove: (time) => (scheduleTimes = scheduleTimes.filter((item) => item !== time)),
+				onNewTimeChange: (time) => {
+					newTime = time;
+					newTimeTouched = true;
+				},
+				onAdd: addTime,
+				onSave: saveSchedule
 			}}
-		>
-			{#snippet actions()}
-				<AcerolaSwitch
-					state={{ checked: scheduleEnabled }}
-					events={{ onCheckedChange: (checked) => (scheduleEnabled = checked) }}
-				/>
-			{/snippet}
-			<div class="flex flex-col gap-3 rounded-card bg-card p-4">
-				<div class="flex flex-wrap gap-2" use:staggerIn={{ key: scheduleTimes.length }}>
-					{#each scheduleTimes as time (time)}
-						<span
-							class="flex items-center gap-2 rounded-full bg-surface py-1.5 pr-1.5 pl-3.5"
-						>
-							<span class="text-lg leading-none font-black tabular-nums">{time}</span>
-							<span class="text-[10px] font-bold text-muted-foreground">
-								{shortUtc(saoPauloToUtc(time) ?? '')} UTC
-							</span>
-							<button
-								type="button"
-								class="flex size-6 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground hover:text-destructive"
-								aria-label={m['sync.common.remove']()}
-								onclick={() =>
-									(scheduleTimes = scheduleTimes.filter((item) => item !== time))}
-							>
-								<XIcon size={12} />
-							</button>
-						</span>
-					{:else}
-						<span class="text-xs text-muted-foreground">
-							{m['sync.activity.noTimes']()}
-						</span>
-					{/each}
-				</div>
-				<div class="flex items-center gap-2">
-					<AcerolaTimePicker
-						data={{ value: newTime, label: m['sync.activity.newTime']() }}
-						events={{
-							onChange: (value) => {
-								newTime = value;
-								newTimeTouched = true;
-							}
-						}}
-					/>
-					<button
-						type="button"
-						class="flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface"
-						aria-label={m['sync.activity.addTime']()}
-						onclick={addTime}
-					>
-						<PlusIcon size={16} />
-					</button>
-					<button
-						type="button"
-						class="ml-auto h-10 cursor-pointer rounded-full bg-primary px-5 text-sm font-black text-primary-foreground"
-						onclick={saveSchedule}
-					>
-						{m['sync.common.save']()}
-					</button>
-				</div>
-			</div>
-		</AcerolaSection>
+		/>
 
 		<AcerolaSection
 			data={{
@@ -341,70 +204,15 @@
 		</AcerolaSection>
 
 		{#if status && status.runs.length > 1}
-			<AcerolaSection data={{ title: m['sync.activity.previous']() }}>
-				<ul class="flex flex-col gap-1.5" use:staggerIn>
-					{#each status.runs as run (run.id)}
-						<li>
-							<button
-								type="button"
-								class="flex w-full cursor-pointer items-center gap-3 rounded-inner px-3 py-2.5 text-left transition-colors hover:bg-surface {watcher
-									.run?.id === run.id
-									? 'bg-surface'
-									: ''}"
-								onclick={() => watcher.watch(run)}
-							>
-								<span
-									class="size-2.5 flex-none rounded-full {run.status === 'FAILED'
-										? 'bg-destructive'
-										: run.status === 'RUNNING'
-											? 'bg-primary'
-											: 'bg-success'}"
-								></span>
-								<span class="flex-1 text-sm font-bold">{runLabel(run)}</span>
-								<span class="text-xs text-muted-foreground">
-									{formatDateTime(run.startedAt)}
-								</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
-			</AcerolaSection>
+			<AcerolaActivityRuns
+				data={{ runs: status.runs, activeId: watcher.run?.id }}
+				events={{ onSelect: (run) => watcher.watch(run) }}
+			/>
 		{/if}
-	{:else if history.length === 0}
-		<AcerolaEmptyState
-			data={{
-				title: m['sync.activity.history.empty'](),
-				hint: m['sync.activity.history.hint']()
-			}}
-		/>
 	{:else}
-		<ol class="flex flex-col gap-1" use:staggerIn>
-			{#each history as item (item.id)}
-				<li>
-					<button
-						type="button"
-						class="flex w-full cursor-pointer items-center gap-3 rounded-tile p-2 text-left transition-colors hover:bg-surface"
-						onclick={() => app.push({ name: 'media', mediaId: item.mediaId })}
-					>
-						<img
-							src={item.coverUrl ?? ''}
-							alt=""
-							class="h-20 w-14 flex-none rounded-inner bg-surface object-cover shadow-lift"
-						/>
-						<div class="min-w-0 flex-1">
-							<p class="line-clamp-2 text-sm leading-tight font-bold">{item.title}</p>
-							<p class="text-xs text-muted-foreground">
-								{sourceLabel(item.source)} · {formatDateTime(item.createdAt)}
-							</p>
-						</div>
-						<span
-							class="flex-none rounded-full bg-surface px-2.5 py-1 text-xs font-black tabular-nums"
-						>
-							{item.previous} → {item.progress}
-						</span>
-					</button>
-				</li>
-			{/each}
-		</ol>
+		<AcerolaActivityHistory
+			data={{ items: history }}
+			events={{ onOpen: (mediaId) => app.push({ name: 'media', mediaId }) }}
+		/>
 	{/if}
 </div>
