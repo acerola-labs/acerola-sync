@@ -167,7 +167,7 @@ WXT + Svelte 5, com os componentes e temas do acerola-reader.
 
 ### 4.1 Interface
 
-A mesma interface roda em dois modos (`lib/screens/app-shell.svelte`):
+A mesma interface roda em dois modos (`routes/layout.svelte`):
 - **Popup** (440×600): barra em pílula flutuando embaixo.
 - **Página cheia** (`app.html`, botão "Abrir em aba"): barra em pílula no topo, blocos de números e a obra abrindo num painel à direita.
 
