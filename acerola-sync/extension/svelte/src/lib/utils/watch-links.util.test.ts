@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CustomSite } from '$lib/api/types';
-import { watchLinks } from './watch-links.utils';
+import { watchLinks } from './watch-links.util';
 
 const anime = {
 	mediaType: 'ANIME' as const,

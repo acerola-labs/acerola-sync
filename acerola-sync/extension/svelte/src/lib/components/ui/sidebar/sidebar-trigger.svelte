@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button/index';
 	import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import type { ComponentProps } from 'svelte';
 	import { useSidebar } from './context.svelte';
 	import { m } from '$lib/paraglide/messages';

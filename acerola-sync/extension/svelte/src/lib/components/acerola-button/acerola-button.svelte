@@ -12,7 +12,7 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import type { Snippet } from 'svelte';
 
 	let {

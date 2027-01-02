@@ -6,9 +6,9 @@ import {
 	saoPauloToUtc,
 	shortUtc,
 	utcToSaoPaulo
-} from './time.utils';
+} from './time.util';
 
-describe('time.utils', () => {
+describe('time.util', () => {
 	it('converte o horário de São Paulo para UTC e de volta', () => {
 		expect(saoPauloToUtc('09:00')).toBe('12:00:00');
 		expect(saoPauloToUtc('22:30')).toBe('01:30:00');

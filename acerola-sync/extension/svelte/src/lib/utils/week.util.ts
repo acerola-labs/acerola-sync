@@ -1,5 +1,5 @@
 import type { Media, ReleaseItem } from '$lib/api/types';
-import { DISPLAY_TIME_ZONE } from './time.utils';
+import { DISPLAY_TIME_ZONE } from './time.util';
 
 // The week screen: which day each title lands on, in Brasília time. The chosen day wins; then
 // the AniList airing time; a title with neither has no day yet.

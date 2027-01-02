@@ -4,8 +4,8 @@
 	import { m } from '$lib/paraglide/messages';
 	import { noticeMessage, type NotificationItem } from '$lib/services/airing.service';
 	import { app } from '$lib/state/app.svelte';
-	import { staggerIn } from '$lib/utils/motion.utils';
-	import { formatDateTime } from '$lib/utils/time.utils';
+	import { staggerIn } from '$lib/utils/motion.util';
+	import { formatDateTime } from '$lib/utils/time.util';
 	import ArrowLeftIcon from '@lucide/svelte/icons/arrow-left';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { onMount } from 'svelte';

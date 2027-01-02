@@ -1,4 +1,4 @@
-import { DISPLAY_TIME_ZONE } from './time.utils';
+import { DISPLAY_TIME_ZONE } from './time.util';
 
 export type DayPeriod = 'morning' | 'afternoon' | 'night';
 

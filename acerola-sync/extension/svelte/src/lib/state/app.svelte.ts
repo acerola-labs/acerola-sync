@@ -10,7 +10,7 @@ import {
 	saveSession,
 	type StoredSession
 } from '$lib/services/session.service';
-import { screenError, type ScreenError } from '$lib/utils/error-screen.utils';
+import { screenError, type ScreenError } from '$lib/utils/error-screen.util';
 import { toast } from 'svelte-sonner';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';

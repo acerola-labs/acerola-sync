@@ -1,6 +1,6 @@
 import type { EntryWithMedia, Media } from '$lib/api/types';
 import { m } from '$lib/paraglide/messages';
-import { formatDateTime } from '$lib/utils/time.utils';
+import { formatDateTime } from '$lib/utils/time.util';
 
 // Notices the extension sends through the system. The server keeps the mirror fresh (automatic
 // hourly sync); the background compares it with what was seen on the last look:

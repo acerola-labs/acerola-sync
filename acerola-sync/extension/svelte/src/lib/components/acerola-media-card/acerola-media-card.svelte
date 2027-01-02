@@ -27,14 +27,14 @@
 	import ImageIcon from '@lucide/svelte/icons/image';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import {
 		behindCount,
 		canIncrement,
 		progressLabel,
 		progressPercent
-	} from '$lib/utils/media.utils';
-	import { pop } from '$lib/utils/motion.utils';
+	} from '$lib/utils/media.util';
+	import { pop } from '$lib/utils/motion.util';
 	import { untrack } from 'svelte';
 
 	let { data, events, ui }: AcerolaMediaCardProps = $props();

@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { countUp, pop, prefersReducedMotion, revealIn, spinWhile, staggerIn } from './motion.utils';
+import { countUp, pop, prefersReducedMotion, revealIn, spinWhile, staggerIn } from './motion.util';
 
 vi.mock('gsap', () => {
 	const tween = { kill: vi.fn() };
@@ -27,7 +27,7 @@ function reduceMotion(reduce: boolean) {
 	})) as unknown as typeof window.matchMedia;
 }
 
-describe('motion.utils', () => {
+describe('motion.util', () => {
 	beforeEach(() => {
 		vi.mocked(gsap.fromTo).mockClear();
 		vi.mocked(gsap.to).mockClear();

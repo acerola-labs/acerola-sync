@@ -24,11 +24,11 @@
 		relationLabel,
 		seasonLabel,
 		statusLabel
-	} from '$lib/utils/labels.utils';
-	import { airedCount, totalUnits } from '$lib/utils/media.utils';
-	import { revealIn, spinWhile, staggerIn } from '$lib/utils/motion.utils';
-	import { countdown } from '$lib/utils/time.utils';
-	import { watchLinks } from '$lib/utils/watch-links.utils';
+	} from '$lib/utils/labels.util';
+	import { airedCount, totalUnits } from '$lib/utils/media.util';
+	import { revealIn, spinWhile, staggerIn } from '$lib/utils/motion.util';
+	import { countdown } from '$lib/utils/time.util';
+	import { watchLinks } from '$lib/utils/watch-links.util';
 	import RefreshIcon from '@lucide/svelte/icons/refresh-cw';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import TrashIcon from '@lucide/svelte/icons/trash-2';

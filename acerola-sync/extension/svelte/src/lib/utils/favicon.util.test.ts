@@ -4,9 +4,9 @@ vi.mock('wxt/browser', () => ({
 	browser: { runtime: { getURL: (path: string) => `chrome-extension://abc${path}` } }
 }));
 
-import { faviconUrl, siteOrigin } from './favicon.utils';
+import { faviconUrl, siteOrigin } from './favicon.util';
 
-describe('favicon.utils', () => {
+describe('favicon.util', () => {
 	it('tira a origem de URL e de match pattern', () => {
 		expect(siteOrigin('https://sakuramangas.org/obras/x/1')).toBe('https://sakuramangas.org');
 		expect(siteOrigin('*://*.crunchyroll.com/*')).toBe('https://crunchyroll.com');

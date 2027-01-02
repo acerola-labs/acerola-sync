@@ -16,9 +16,9 @@
 <script lang="ts">
 	import gsap from 'gsap';
 	import { tick } from 'svelte';
-	import { cn } from '$lib/utils/cn.utils';
-	import { prefersReducedMotion } from '$lib/utils/motion.utils';
-	import { DISPLAY_TIME_ZONE } from '$lib/utils/time.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { prefersReducedMotion } from '$lib/utils/motion.util';
+	import { DISPLAY_TIME_ZONE } from '$lib/utils/time.util';
 
 	let { data, ui }: AcerolaLogConsoleProps = $props();
 

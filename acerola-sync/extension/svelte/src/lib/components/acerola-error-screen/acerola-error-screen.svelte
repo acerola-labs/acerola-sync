@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import type { ScreenError } from '$lib/utils/error-screen.utils';
+	import type { ScreenError } from '$lib/utils/error-screen.util';
 
 	export type AcerolaErrorScreenProps = {
 		data: ScreenError;
@@ -13,7 +13,7 @@
 <script lang="ts">
 	import AcerolaBrandImage from '$lib/components/acerola-brand-image/acerola-brand-image.svelte';
 	import { m } from '$lib/paraglide/messages';
-	import { errorAction, type ErrorKind } from '$lib/utils/error-screen.utils';
+	import { errorAction, type ErrorKind } from '$lib/utils/error-screen.util';
 	import gsap from 'gsap';
 	import { onMount } from 'svelte';
 

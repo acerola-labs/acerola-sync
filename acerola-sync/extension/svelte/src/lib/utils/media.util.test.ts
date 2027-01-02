@@ -1,6 +1,6 @@
 import type { EntryWithMedia, Media } from '$lib/api/types';
 import { describe, expect, it } from 'vitest';
-import { airedCount, behindCount, canIncrement, progressLabel, splitList } from './media.utils';
+import { airedCount, behindCount, canIncrement, progressLabel, splitList } from './media.util';
 
 function media(overrides: Partial<Media> = {}): Media {
 	return {
@@ -20,7 +20,7 @@ function entry(mediaId: number, overrides: Partial<Media>, progress = 0): EntryW
 	return { mediaId, progress, media: media({ id: mediaId, ...overrides }) } as EntryWithMedia;
 }
 
-describe('media.utils', () => {
+describe('media.util', () => {
 	it('mostra o progresso com o total quando existe', () => {
 		expect(progressLabel({ progress: 3 }, media())).toBe('3/12');
 		expect(progressLabel({ progress: 3 }, media({ episodes: null }))).toBe('3');

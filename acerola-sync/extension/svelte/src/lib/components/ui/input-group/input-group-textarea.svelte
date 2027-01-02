@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
+	import { cn } from '$lib/utils/cn.util';
 	import { Textarea } from '$lib/components/ui/textarea/index';
 	import type { ComponentProps } from 'svelte';
 

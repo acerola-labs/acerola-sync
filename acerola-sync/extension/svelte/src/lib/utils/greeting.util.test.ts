@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { dayPeriod, relativeAge } from './greeting.utils';
+import { dayPeriod, relativeAge } from './greeting.util';
 
-describe('greeting.utils', () => {
+describe('greeting.util', () => {
 	it('usa o horário de Brasília', () => {
 		// 13:00 UTC = 10:00 in Brasília.
 		expect(dayPeriod(new Date('2026-11-07T13:00:00Z'))).toBe('morning');

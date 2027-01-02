@@ -10,9 +10,9 @@
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
 	import { createSyncRunWatcher } from '$lib/state/sync-run.svelte';
-	import { relativeAge } from '$lib/utils/greeting.utils';
-	import { revealIn, spinWhile, staggerIn } from '$lib/utils/motion.utils';
-	import { formatDateTime, saoPauloToUtc, shortUtc, utcToSaoPaulo } from '$lib/utils/time.utils';
+	import { relativeAge } from '$lib/utils/greeting.util';
+	import { revealIn, spinWhile, staggerIn } from '$lib/utils/motion.util';
+	import { formatDateTime, saoPauloToUtc, shortUtc, utcToSaoPaulo } from '$lib/utils/time.util';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
 	import XIcon from '@lucide/svelte/icons/x';

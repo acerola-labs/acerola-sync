@@ -24,8 +24,8 @@
 <script lang="ts">
 	import gsap from 'gsap';
 	import { tick, untrack } from 'svelte';
-	import { cn } from '$lib/utils/cn.utils';
-	import { prefersReducedMotion } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { prefersReducedMotion } from '$lib/utils/motion.util';
 
 	let { data, events, ui }: AcerolaPillNavProps = $props();
 

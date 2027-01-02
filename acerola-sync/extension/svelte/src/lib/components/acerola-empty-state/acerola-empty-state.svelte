@@ -16,8 +16,8 @@
 
 <script lang="ts">
 	import AcerolaBrandImage from '$lib/components/acerola-brand-image/acerola-brand-image.svelte';
-	import { cn } from '$lib/utils/cn.utils';
-	import { revealIn } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { revealIn } from '$lib/utils/motion.util';
 
 	let { data, ui, action }: AcerolaEmptyStateProps = $props();
 </script>

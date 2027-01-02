@@ -39,10 +39,10 @@
 
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { cn } from '$lib/utils/cn.utils';
-	import { formatLabel, mediaStatusLabel } from '$lib/utils/labels.utils';
-	import { revealIn } from '$lib/utils/motion.utils';
-	import { wheelScroll } from '$lib/utils/wheel-scroll.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { formatLabel, mediaStatusLabel } from '$lib/utils/labels.util';
+	import { revealIn } from '$lib/utils/motion.util';
+	import { wheelScroll } from '$lib/utils/wheel-scroll.util';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import SlidersIcon from '@lucide/svelte/icons/sliders-horizontal';
 	import XIcon from '@lucide/svelte/icons/x';

@@ -6,7 +6,7 @@ import {
 	orderedWeekdays,
 	releaseWeekday,
 	weekdayInSaoPaulo
-} from './week.utils';
+} from './week.util';
 
 // 2026-11-26 is a Thursday.
 const THURSDAY_NOON = Date.parse('2026-11-26T15:00:00Z');
@@ -15,7 +15,7 @@ function item(title: string, nextAiringAt: string | null, manualWeekday: number 
 	return { manualWeekday, media: { titleUserPreferred: title, nextAiringAt } };
 }
 
-describe('week.utils', () => {
+describe('week.util', () => {
 	it('lê o dia da semana no horário de Brasília', () => {
 		// 01:00 UTC on Friday is still Thursday night in Brasília.
 		expect(weekdayInSaoPaulo('2026-11-27T01:00:00Z')).toBe(4);

@@ -9,7 +9,7 @@
 	import SheetOverlay from './sheet-overlay.svelte';
 	import { Button } from '$lib/components/ui/button/index';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { cn, type WithoutChildrenOrChild } from '$lib/utils/cn.utils';
+	import { cn, type WithoutChildrenOrChild } from '$lib/utils/cn.util';
 	import type { ComponentProps } from 'svelte';
 
 	let {

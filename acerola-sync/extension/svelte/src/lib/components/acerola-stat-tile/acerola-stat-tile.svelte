@@ -16,8 +16,8 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '$lib/utils/cn.utils';
-	import { countUp } from '$lib/utils/motion.utils';
+	import { cn } from '$lib/utils/cn.util';
+	import { countUp } from '$lib/utils/motion.util';
 
 	let { data, ui }: AcerolaStatTileProps = $props();
 
