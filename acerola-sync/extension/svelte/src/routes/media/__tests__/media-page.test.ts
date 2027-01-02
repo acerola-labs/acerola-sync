@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '$lib/api/client';
-import { makeEntry, makeMedia } from '../../../tests/fixtures/media';
+import { makeEntry, makeMedia } from '../../../../tests/fixtures/media';
 
 const api = {
 	media: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock('$lib/state/app.svelte', () => ({
 	}
 }));
 
-import MediaScreen from './media-screen.svelte';
+import MediaPage from '../page.svelte';
 
 async function openWithEntry() {
 	api.media.mockResolvedValue({
@@ -36,11 +36,11 @@ async function openWithEntry() {
 		entry: makeEntry({ progress: 3 }),
 		visits: []
 	});
-	render(MediaScreen, { props: { mediaId: 1 } });
+	render(MediaPage, { props: { mediaId: 1 } });
 	await screen.findByRole('heading', { level: 1, name: 'Sousou no Frieren' });
 }
 
-describe('MediaScreen', () => {
+describe('MediaPage', () => {
 	beforeEach(() => {
 		api.media.mockReset();
 		api.updateEntry.mockReset();
@@ -113,7 +113,7 @@ describe('MediaScreen', () => {
 			entry: null,
 			visits: []
 		});
-		render(MediaScreen, { props: { mediaId: 1 } });
+		render(MediaPage, { props: { mediaId: 1 } });
 		const title = await screen.findByRole('heading', { level: 1 });
 		expect(title).toHaveClass('line-clamp-3', 'text-2xl');
 		await userEvent.setup().click(title);
@@ -157,7 +157,7 @@ describe('MediaScreen', () => {
 				}
 			]
 		});
-		render(MediaScreen, { props: { mediaId: 1 } });
+		render(MediaPage, { props: { mediaId: 1 } });
 		await screen.findByRole('heading', { level: 1 });
 
 		const info = document.querySelector('[data-media-info]')!;

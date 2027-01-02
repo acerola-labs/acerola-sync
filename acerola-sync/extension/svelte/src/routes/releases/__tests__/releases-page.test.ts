@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReleaseItem } from '$lib/api/types';
-import { makeEntry, makeMedia } from '../../../tests/fixtures/media';
+import { makeEntry, makeMedia } from '../../../../tests/fixtures/media';
 import { formatTimeOfDay } from '$lib/utils/time.utils';
 import { weekdayInSaoPaulo } from '$lib/utils/week.utils';
 
@@ -20,7 +20,7 @@ vi.mock('$lib/state/app.svelte', () => ({
 	}
 }));
 
-import ReleasesScreen from './releases-screen.svelte';
+import ReleasesPage from '../page.svelte';
 
 const DAY = 86_400_000;
 // Relative to now, keeping the time of day: `inDays(0)` is always "today" in Brasília, whatever
@@ -44,7 +44,7 @@ function anime(id: number, title: string, airing: string, listed: boolean): Rele
 	};
 }
 
-describe('ReleasesScreen', () => {
+describe('ReleasesPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		api.releasesWeek.mockImplementation(async (type: string) =>
@@ -71,7 +71,7 @@ describe('ReleasesScreen', () => {
 	});
 
 	it('agrupa a minha lista por dia, hoje primeiro, e esconde a temporada', async () => {
-		render(ReleasesScreen);
+		render(ReleasesPage);
 
 		expect(await screen.findByText('Hoje à tarde')).toBeInTheDocument();
 		expect(api.releasesWeek).toHaveBeenCalledWith('ANIME');
@@ -89,7 +89,7 @@ describe('ReleasesScreen', () => {
 
 	it('a temporada inteira mostra o que está fora da lista', async () => {
 		const user = userEvent.setup();
-		render(ReleasesScreen);
+		render(ReleasesPage);
 		await screen.findByText('Hoje à tarde');
 
 		await user.click(screen.getByRole('tab', { name: /Temporada|Season/ }));
@@ -99,7 +99,7 @@ describe('ReleasesScreen', () => {
 
 	it('mangá sem dia vai para "sem dia" e ganha o dia escolhido', async () => {
 		const user = userEvent.setup();
-		render(ReleasesScreen);
+		render(ReleasesPage);
 		await screen.findByText('Hoje à tarde');
 
 		await user.click(screen.getByRole('tab', { name: /^Mang/ }));
@@ -120,7 +120,7 @@ describe('ReleasesScreen', () => {
 
 	it('abre a obra ao clicar no título', async () => {
 		const user = userEvent.setup();
-		render(ReleasesScreen);
+		render(ReleasesPage);
 		// The cover button carries the title as its name.
 		await user.click(await screen.findByRole('button', { name: 'Hoje à tarde' }));
 		expect(push).toHaveBeenCalledWith({ name: 'media', mediaId: 1 });

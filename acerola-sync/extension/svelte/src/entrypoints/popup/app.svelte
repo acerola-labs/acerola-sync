@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AppShell from '$lib/screens/app-shell.svelte';
+	import Layout from '../../routes/layout.svelte';
 </script>
 
-<AppShell mode="popup" />
+<Layout mode="popup" />
