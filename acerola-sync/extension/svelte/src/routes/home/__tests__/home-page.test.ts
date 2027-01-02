@@ -1,7 +1,10 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeEntryWithMedia } from '../../../../tests/fixtures/media';
+import { m } from '$lib/paraglide/messages';
+import { app } from '$lib/state/app.svelte';
+import { statusLabel } from '$lib/utils/labels.util';
+import { makeEntry, makeEntryWithMedia, makeMedia } from '../../../../tests/fixtures/media';
 
 const api = {
 	entries: vi.fn(),
@@ -26,9 +29,19 @@ vi.mock('$lib/state/app.svelte', () => ({
 
 import HomePage from '../page.svelte';
 
+const herePage = {
+	site: 'sakuramangas',
+	identifier: 'ruri',
+	title: 'RuriDragon',
+	progress: null,
+	mediaType: 'MANGA',
+	url: ''
+};
+
 describe('HomePage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		Object.assign(app, { mode: 'popup', here: null });
 		api.entryCounts.mockResolvedValue([
 			{ mediaType: 'ANIME', status: 'CURRENT', count: 2 },
 			{ mediaType: 'ANIME', status: 'COMPLETED', count: 40 },
@@ -163,5 +176,114 @@ describe('HomePage', () => {
 		expect(await screen.findByText('RuriDragon')).toBeInTheDocument();
 		expect(document.querySelector('[data-here]')).toBeInTheDocument();
 		(app as { here: unknown }).here = null;
+	});
+
+	it('obra da aba na lista vira destaque, com +1 nela', async () => {
+		const media = makeMedia({ id: 9, titleUserPreferred: 'Solo Leveling' });
+		const entry = makeEntry({ mediaId: 9, progress: 5 });
+		Object.assign(app, { here: { page: herePage, resolved: { media, entry } } });
+		api.updateEntry.mockResolvedValue({ ...entry, progress: 6, media, pending: false });
+		render(HomePage);
+		await screen.findByText('Dandadan');
+
+		const spotlight = document.querySelector('[data-spotlight]') as HTMLElement;
+		expect(spotlight).toHaveTextContent('Solo Leveling');
+		expect(document.querySelectorAll('[data-spotlight]')).toHaveLength(1);
+		await userEvent.click(
+			within(spotlight).getByRole('button', { name: m['sync.card.increment']() })
+		);
+		expect(api.updateEntry).toHaveBeenCalledWith(9, { progress: 6 });
+	});
+
+	it('obra da aba fora da lista abre a obra; sem par no AniList, abre o vincular', async () => {
+		const media = makeMedia({ id: 9, titleUserPreferred: 'Solo Leveling' });
+		Object.assign(app, { here: { page: herePage, resolved: { media, entry: null } } });
+		const first = render(HomePage);
+		await userEvent.click(
+			await screen.findByRole('button', { name: m['sync.home.here.open']() })
+		);
+		expect(push).toHaveBeenCalledWith({ name: 'media', mediaId: 9 });
+		first.unmount();
+
+		Object.assign(app, { here: { page: herePage, resolved: null } });
+		render(HomePage);
+		await userEvent.click(
+			await screen.findByRole('button', { name: m['sync.home.here.link']() })
+		);
+		expect(push).toHaveBeenLastCalledWith({
+			name: 'link',
+			request: {
+				site: 'sakuramangas',
+				identifier: 'ruri',
+				title: 'RuriDragon',
+				mediaType: 'MANGA'
+			}
+		});
+	});
+
+	it('na página cheia, soma assistindo com revendo e pausado com largado', async () => {
+		Object.assign(app, { mode: 'page' });
+		api.entryCounts.mockResolvedValue([
+			{ mediaType: 'ANIME', status: 'CURRENT', count: 2 },
+			{ mediaType: 'ANIME', status: 'REPEATING', count: 3 },
+			{ mediaType: 'ANIME', status: 'PAUSED', count: 4 },
+			{ mediaType: 'ANIME', status: 'DROPPED', count: 5 },
+			{ mediaType: 'MANGA', status: 'CURRENT', count: 90 }
+		]);
+		render(HomePage);
+		const tile = (label: string) =>
+			screen.getAllByText(label).find((node) => !node.closest('[role="tab"]'))!.parentElement;
+		await vi.waitFor(
+			() => {
+				expect(tile(statusLabel('CURRENT', 'ANIME'))).toHaveTextContent(/5$/);
+				expect(tile(m['sync.home.onHold']())).toHaveTextContent(/9$/);
+			},
+			{ timeout: 3000 }
+		);
+	});
+
+	it('resposta atrasada da aba anterior é descartada', async () => {
+		render(HomePage);
+		await screen.findByText('Dandadan');
+		let answerLate!: (items: unknown[]) => void;
+		api.entries.mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)));
+		await userEvent.click(screen.getByRole('tab', { name: /Completed|Completo/ }));
+		api.entries.mockResolvedValueOnce([
+			makeEntryWithMedia({ status: 'PLANNING' }, { id: 7, titleUserPreferred: 'Nova' })
+		]);
+		await userEvent.click(
+			screen.getByRole('tab', { name: new RegExp(statusLabel('PLANNING', 'ANIME')) })
+		);
+		await screen.findByText('Nova');
+		answerLate([makeEntryWithMedia({}, { id: 8, titleUserPreferred: 'Atrasada' })]);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByText('Atrasada')).toBeNull();
+		expect(screen.getByText('Nova')).toBeInTheDocument();
+	});
+
+	it('chegando ao fim da grade carrega a próxima página, sem repetir obra', async () => {
+		let reachEnd!: () => void;
+		vi.stubGlobal(
+			'IntersectionObserver',
+			class {
+				constructor(callback: (items: { isIntersecting: boolean }[]) => void) {
+					reachEnd = () => callback([{ isIntersecting: true }]);
+				}
+				observe() {}
+				disconnect() {}
+			}
+		);
+		const work = (id: number) =>
+			makeEntryWithMedia({}, { id, titleUserPreferred: `Obra ${id}` });
+		api.entries.mockResolvedValueOnce(Array.from({ length: 48 }, (_, i) => work(i + 1)));
+		render(HomePage);
+		await screen.findByText('Obra 48');
+		api.entries.mockResolvedValueOnce([work(48), work(49)]);
+		reachEnd();
+		await screen.findByText('Obra 49');
+		expect(api.entries).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 48 }));
+		expect(screen.getAllByText('Obra 48')).toHaveLength(1);
+		expect(document.querySelector('[data-sentinel]')).toBeNull();
+		vi.unstubAllGlobals();
 	});
 });
