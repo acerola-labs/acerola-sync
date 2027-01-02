@@ -15,20 +15,20 @@
 	import AcerolaEmptyState from '$lib/components/acerola-empty-state/acerola-empty-state.svelte';
 	import AcerolaMediaCard from '$lib/components/acerola-media-card/acerola-media-card.svelte';
 	import AcerolaSpotlight from '$lib/components/acerola-spotlight/acerola-spotlight.svelte';
-	import AcerolaStatTile from '$lib/components/acerola-stat-tile/acerola-stat-tile.svelte';
+	import AcerolaTypeTabs from '$lib/components/acerola-type-tabs/acerola-type-tabs.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
 	import { dayPeriod } from '$lib/utils/greeting.util';
 	import { statusLabel } from '$lib/utils/labels.util';
 	import { airedCount, totalUnits } from '$lib/utils/media.util';
 	import { revealIn, staggerIn } from '$lib/utils/motion.util';
-	import { slidingIndicator } from '$lib/utils/sliding-indicator.util';
 	import { BUILT_IN_SITES } from '$lib/tracking/registry';
 	import { countdown } from '$lib/utils/time.util';
-	import LinkIcon from '@lucide/svelte/icons/link';
 	import LoaderIcon from '@lucide/svelte/icons/loader-circle';
 	import { onDestroy, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
+	import AcerolaHomeHere from './components/acerola-home-here/acerola-home-here.svelte';
+	import AcerolaHomeStats from './components/acerola-home-stats/acerola-home-stats.svelte';
 
 	// Tabs by status, like MALSync: you can see what you are following and what you finished.
 	const STATUS_ORDER: EntryStatus[] = [
@@ -253,69 +253,15 @@
 <div class="flex flex-col gap-5">
 	<header class="flex flex-col gap-1">
 		<p class="text-xs font-semibold text-muted-foreground">{greeting}</p>
-		<!--
-			The two big words are the type tabs: the active one is solid, with a bar underneath
-			that slides on switch; the other is dimmed and lights up on hover, so it reads as clickable.
-		-->
-		<div
-			class="isolate flex items-baseline gap-4 self-start pb-2.5"
-			role="tablist"
-			aria-label={m['sync.home.type.label']()}
-			use:slidingIndicator={{
-				selector: '[aria-selected="true"]',
-				indicatorClass: 'top-auto bottom-0 h-1.5 rounded-full bg-primary',
-				track: ['x', 'width']
-			}}
-		>
-			{#each ['ANIME', 'MANGA'] as const as type (type)}
-				<button
-					type="button"
-					role="tab"
-					aria-selected={mediaType === type}
-					onclick={() => selectType(type)}
-					class="cursor-pointer leading-none font-black tracking-tighter transition-colors {page
-						? 'text-6xl'
-						: 'text-[44px]'} {mediaType === type
-						? 'text-foreground'
-						: 'text-muted-foreground/40 hover:text-muted-foreground/80'}"
-				>
-					{type === 'ANIME' ? m['sync.media.type.anime']() : m['sync.media.type.manga']()}
-				</button>
-			{/each}
-		</div>
+		<AcerolaTypeTabs
+			data={{ active: mediaType, label: m['sync.home.type.label']() }}
+			events={{ onSelect: selectType }}
+			ui={{ large: page }}
+		/>
 	</header>
 
 	{#if page}
-		<div class="grid grid-cols-4 gap-3" use:staggerIn={{ key: mediaType }}>
-			<AcerolaStatTile
-				data={{
-					label: statusLabel('CURRENT', mediaType),
-					value: countOf(mediaType, 'CURRENT') + countOf(mediaType, 'REPEATING')
-				}}
-				ui={{ tone: 'primary' }}
-			/>
-			<AcerolaStatTile
-				data={{
-					label: statusLabel('COMPLETED', mediaType),
-					value: countOf(mediaType, 'COMPLETED')
-				}}
-				ui={{ tone: 'success' }}
-			/>
-			<AcerolaStatTile
-				data={{
-					label: statusLabel('PLANNING', mediaType),
-					value: countOf(mediaType, 'PLANNING')
-				}}
-				ui={{ tone: 'info' }}
-			/>
-			<AcerolaStatTile
-				data={{
-					label: m['sync.home.onHold'](),
-					value: countOf(mediaType, 'PAUSED') + countOf(mediaType, 'DROPPED')
-				}}
-				ui={{ tone: 'warning' }}
-			/>
-		</div>
+		<AcerolaHomeStats data={{ mediaType, counts }} />
 	{/if}
 
 	<AcerolaChipTabs
@@ -341,63 +287,13 @@
 				ui={{ busy: busyIds.includes(hereEntry.mediaId) }}
 			/>
 		{:else}
-			<section
-				use:revealIn
-				class="flex items-center gap-4 rounded-card bg-card p-4"
-				data-here
-			>
-				{#if here.resolved?.media.coverUrl}
-					<img
-						src={here.resolved.media.coverUrl}
-						alt=""
-						class="h-24 w-16 flex-none rounded-inner object-cover shadow-lift"
-					/>
-				{/if}
-				<div class="flex min-w-0 flex-1 flex-col gap-1">
-					<span
-						class="text-[10px] font-bold tracking-widest text-muted-foreground uppercase"
-					>
-						{m['sync.home.here.label']({ site: hereSite })}
-					</span>
-					<p class="line-clamp-2 text-lg leading-tight font-black tracking-tight">
-						{here.resolved?.media.titleUserPreferred ?? here.page.title}
-					</p>
-					<p class="text-xs text-muted-foreground">
-						{here.resolved
-							? m['sync.home.here.notListed']()
-							: m['sync.home.here.notFound']()}
-					</p>
-				</div>
-				{#if here.resolved}
-					<button
-						type="button"
-						class="h-10 flex-none cursor-pointer rounded-full bg-primary px-4 text-xs font-black text-primary-foreground"
-						onclick={() =>
-							here.resolved &&
-							app.push({ name: 'media', mediaId: here.resolved.media.id })}
-					>
-						{m['sync.home.here.open']()}
-					</button>
-				{:else}
-					<button
-						type="button"
-						class="flex h-10 flex-none cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-black text-primary-foreground"
-						onclick={() =>
-							app.push({
-								name: 'link',
-								request: {
-									site: here.page.site,
-									identifier: here.page.identifier,
-									title: here.page.title,
-									mediaType: here.page.mediaType
-								}
-							})}
-					>
-						<LinkIcon size={14} />
-						{m['sync.home.here.link']()}
-					</button>
-				{/if}
-			</section>
+			<AcerolaHomeHere
+				data={{ here, site: hereSite }}
+				events={{
+					onOpen: (mediaId) => app.push({ name: 'media', mediaId }),
+					onLink: (request) => app.push({ name: 'link', request })
+				}}
+			/>
 		{/if}
 	{/if}
 
