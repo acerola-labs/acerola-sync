@@ -213,6 +213,13 @@ test('fichas e Anime/Mangá acompanham a troca de tipo, a rolagem e o texto', as
 	const list = await statuses.boundingBox();
 	expect(list!.x).toBeGreaterThanOrEqual(frame!.x);
 	expect(list!.x + list!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 0.5);
+
+	// The releases screen uses the same two words.
+	await page.getByRole('button', { name: /^(Semana|Week)$/ }).click();
+	const releaseTypes = page.getByRole('tablist', { name: /Tipo|Type/ });
+	await expectAligned(releaseTypes, true);
+	await releaseTypes.getByRole('tab', { name: /Mang/ }).click();
+	await expectAligned(releaseTypes, true);
 });
 
 test('fichas de status rolam com a roda do mouse e com as setas', async ({

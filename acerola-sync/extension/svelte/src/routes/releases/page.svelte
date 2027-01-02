@@ -4,11 +4,11 @@
 	import AcerolaEmptyState from '$lib/components/acerola-empty-state/acerola-empty-state.svelte';
 	import AcerolaReleaseCard from '$lib/components/acerola-release-card/acerola-release-card.svelte';
 	import AcerolaSection from '$lib/components/acerola-section/acerola-section.svelte';
+	import AcerolaTypeTabs from '$lib/components/acerola-type-tabs/acerola-type-tabs.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { app } from '$lib/state/app.svelte';
 	import { seasonLabel, statusLabel, weekdayLabel } from '$lib/utils/labels.util';
 	import { staggerIn } from '$lib/utils/motion.util';
-	import { slidingIndicator } from '$lib/utils/sliding-indicator.util';
 	import { formatDayMonth, formatTimeOfDay } from '$lib/utils/time.util';
 	import {
 		dateOfWeekday,
@@ -143,32 +143,11 @@
 	<header class="flex flex-col gap-1">
 		<p class="text-xs font-semibold text-muted-foreground">{m['sync.releases.eyebrow']()}</p>
 		<!-- Same two big words as the list: the type is the title, and switching slides the bar. -->
-		<div
-			class="isolate flex items-baseline gap-4 self-start pb-2.5"
-			role="tablist"
-			aria-label={m['sync.releases.type.label']()}
-			use:slidingIndicator={{
-				selector: '[aria-selected="true"]',
-				indicatorClass: 'top-auto bottom-0 h-1.5 rounded-full bg-primary',
-				track: ['x', 'width']
-			}}
-		>
-			{#each ['ANIME', 'MANGA'] as const as type (type)}
-				<button
-					type="button"
-					role="tab"
-					aria-selected={mediaType === type}
-					onclick={() => selectType(type)}
-					class="cursor-pointer leading-none font-black tracking-tighter transition-colors {page
-						? 'text-6xl'
-						: 'text-[44px]'} {mediaType === type
-						? 'text-foreground'
-						: 'text-muted-foreground/40 hover:text-muted-foreground/80'}"
-				>
-					{type === 'ANIME' ? m['sync.media.type.anime']() : m['sync.media.type.manga']()}
-				</button>
-			{/each}
-		</div>
+		<AcerolaTypeTabs
+			data={{ active: mediaType, label: m['sync.releases.type.label']() }}
+			events={{ onSelect: selectType }}
+			ui={{ large: page }}
+		/>
 	</header>
 
 	{#if mediaType === 'ANIME'}
