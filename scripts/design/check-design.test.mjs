@@ -49,6 +49,6 @@ test('linha com design-allow passa', () => {
 test('isenta tema, shadcn e testes', () => {
 	assert.equal(isExempt('/x/extension/svelte/src/theme/colors/catppuccin.css'), true);
 	assert.equal(isExempt('/x/extension/svelte/src/lib/components/ui/button/button.svelte'), true);
-	assert.equal(isExempt('/x/extension/svelte/src/lib/screens/home-screen.test.ts'), true);
-	assert.equal(isExempt('/x/extension/svelte/src/lib/screens/home-screen.svelte'), false);
+	assert.equal(isExempt('/x/extension/svelte/src/routes/home/__tests__/home-page.test.ts'), true);
+	assert.equal(isExempt('/x/extension/svelte/src/routes/home/page.svelte'), false);
 });
