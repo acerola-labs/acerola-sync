@@ -201,7 +201,7 @@ Visual: paleta única do acerola-reader (`theme/colors/catppuccin.css`, só clar
 
 ### 4.3 Avisos (background)
 
-O service worker confere o espelho a cada 15 min (`browser.alarms`), ao abrir o navegador e quando o popup fecha, e compara com o que viu na última vez (`lib/services/airing.service.ts`; estado em `storage`). Nenhum request ao AniList: o server já mantém `next_airing_at` e o status em dia (sync automático de hora em hora, que atualiza anime no ar e tudo que ainda não saiu, mangá planejado incluso).
+O service worker confere o espelho a cada 15 min (`browser.alarms`), ao abrir o navegador e quando o popup fecha, e compara com o que viu na última vez (`lib/services/airing/`; estado em `storage`). Nenhum request ao AniList: o server já mantém `next_airing_at` e o status em dia (sync automático de hora em hora, que atualiza anime no ar e tudo que ainda não saiu, mangá planejado incluso).
 
 | Aviso | Para | Dispara quando | Chave no `storage` |
 |---|---|---|---|
