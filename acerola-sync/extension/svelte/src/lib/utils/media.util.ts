@@ -1,5 +1,5 @@
 import type { Entry, EntryWithMedia, Media } from '$lib/api/types';
-import { latestAired } from '$lib/services/airing.service';
+import { latestAired } from '$lib/services/airing/notices.service';
 
 /** Total episodes (anime) or chapters (manga), when AniList knows. */
 export function totalUnits(media: Media): number | null {

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { NotificationItem } from '$lib/services/airing.service';
+import type { NotificationItem } from '$lib/services/airing/notices.service';
 
 let saved: NotificationItem[] | null = null;
 const setItem = vi.fn(async (_key: string, value: NotificationItem[]) => {
