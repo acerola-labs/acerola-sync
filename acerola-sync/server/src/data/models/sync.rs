@@ -17,7 +17,7 @@ pub struct SyncSettings {
     pub full_sync_every_hours: i32,
 }
 
-/// One user's facts the scheduler keeps in memory (`core::workers::scheduler_state`), read from
+/// One user's facts the scheduler keeps in memory (`core::workers::scheduler`), read from
 /// the database at startup and at login.
 #[derive(Debug, Clone, FromRow)]
 pub struct SchedulerSnapshot {
