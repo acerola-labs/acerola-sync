@@ -11,6 +11,7 @@
 	import AcerolaSiteIcon from '$lib/components/acerola-site-icon/acerola-site-icon.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { staggerIn } from '$lib/utils/motion.util';
+	import PlayIcon from '@lucide/svelte/icons/play';
 	import SearchIcon from '@lucide/svelte/icons/search';
 
 	let { data }: AcerolaMediaWatchLinksProps = $props();
@@ -59,19 +60,9 @@
 					{#if link.kind === 'search'}
 						<SearchIcon size={16} strokeWidth={3} />
 					{:else}
-						<!-- Triangle centered on its center of mass (12,12), not its box: Lucide's
-									     play looked crooked inside the dot. -->
-						<svg
-							viewBox="0 0 24 24"
-							class="size-5"
-							fill="currentColor"
-							stroke="currentColor"
-							stroke-width="2.5"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M8 4.5 19.5 12 8 19.5Z" />
-						</svg>
+						<!-- Lucide's triangle has its center of mass one unit left of the viewBox center
+						     (11 instead of 12), so it looks off inside the dot: translate-x-px nudges it back. -->
+						<PlayIcon size={16} strokeWidth={3} class="translate-x-px fill-current" />
 					{/if}
 				</span>
 			</a>
